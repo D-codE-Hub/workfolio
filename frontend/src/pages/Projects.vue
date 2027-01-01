@@ -51,7 +51,7 @@ const router = useRouter();
 const { search, filters, isFiltered } = useListQuery(["status"]);
 
 const list = useRecordList(loadPage, () => [search.value, filters.value]);
-const { rows, loading, error, hasMore } = list;
+const { rows, total, pageLength, loading, error } = list;
 
 const isDialogOpen = ref(false);
 
@@ -96,7 +96,8 @@ function loadPage(start: number, length: number) {
 			:rows="rows"
 			:loading="loading"
 			:error="error"
-			:has-more="hasMore"
+			v-model:page-length="pageLength"
+			:total="total"
 			@open="router.push(`/projects/${encodeURIComponent($event.name)}`)"
 			@load-more="list.loadMore"
 			@retry="list.reload"

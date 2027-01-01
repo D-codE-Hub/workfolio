@@ -47,7 +47,7 @@ const router = useRouter();
 const { search, filters, isFiltered } = useListQuery(["status", "payment_mode", "project"]);
 
 const list = useRecordList(loadPage, () => [search.value, filters.value]);
-const { rows, loading, error, hasMore } = list;
+const { rows, total, pageLength, loading, error } = list;
 
 /** The address holds only the project's number. */
 const { data: projectName } = useLoad(
@@ -136,7 +136,8 @@ function openPayment(name: string) {
 				:rows="rows"
 				:loading="loading"
 				:error="error"
-				:has-more="hasMore"
+				v-model:page-length="pageLength"
+				:total="total"
 				@open="openPayment($event.name)"
 				@load-more="list.loadMore"
 				@retry="list.reload"

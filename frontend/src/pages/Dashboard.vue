@@ -138,7 +138,6 @@ function getFigures(
 					:rows="tasks"
 					:loading="loading"
 					:error="null"
-					:has-more="false"
 					@open="router.push(`/tasks/${encodeURIComponent($event.name)}`)"
 				>
 					<template #cell-task_title="{ row }">

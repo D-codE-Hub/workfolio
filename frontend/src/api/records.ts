@@ -37,6 +37,37 @@ export function listRecords<Row>(
 	});
 }
 
+export interface Page<Row> {
+	rows: Row[];
+	/** Of every page together. */
+	total: number;
+}
+
+/** Asks for one row too many, so that only a list with more pages needs a second call to count them. */
+export async function listPage<Row>(
+	doctype: DocType,
+	query: ListQuery & { start: number; length: number }
+): Promise<Page<Row>> {
+	const { start, length } = query;
+	const rows = await listRecords<Row>(doctype, { ...query, length: length + 1 });
+	if (rows.length <= length) return { rows, total: start + rows.length };
+	return { rows: rows.slice(0, length), total: await countRecords(doctype, query) };
+}
+
+/** Not `get_count`, which cannot search in several fields. */
+async function countRecords(
+	doctype: DocType,
+	{ filters, orFilters }: ListQuery
+): Promise<number> {
+	const [{ total }] = await listRecords<{ total: number }>(doctype, {
+		fields: [{ COUNT: "*", as: "total" }],
+		filters,
+		orFilters,
+		length: 1,
+	});
+	return total;
+}
+
 /** A POST, because the browser would keep the answer to a GET and miss a record made since. */
 export function searchLink(
 	doctype: DocType,

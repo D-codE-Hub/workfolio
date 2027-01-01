@@ -333,6 +333,25 @@ class TestOtherResponses(IntegrationTestCase):
 			[{"name": payment, "project_name": "Findable Shop", "client_name": "Test Client"}],
 		)
 
+	def test_a_list_is_counted_with_its_search(self):
+		"""TM-F5: the total under a table of the frontend, which `get_count` cannot search for."""
+		project = make_project("Countable Shop").name
+		for _ in range(3):
+			make_payment(project=project)
+		make_payment(project=project).submit()
+		with self.set_user(self.user):
+			rows = get_list(
+				"WF Payment",
+				fields=[{"COUNT": "*", "as": "total"}],
+				filters=[["docstatus", "=", 0]],
+				or_filters=[
+					["project.project_name", "like", "%Countable%"],
+					["client.client_name", "like", "%Countable%"],
+				],
+				limit_page_length=1,
+			)
+		self.assertEqual([dict(row) for row in rows], [{"total": 3}])
+
 	def test_a_report_with_totals_and_its_export(self):
 		"""TM-R1, TM-X3: the last row is a list of cells, and the export is a file of the same rows."""
 		client = make_client("Report Client").name

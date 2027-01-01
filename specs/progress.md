@@ -118,7 +118,7 @@ Numbered by slice, for example "3.1: …".
 - **9.2:** `desk.ts` and the page for screens that are not built were removed, because every link of PD-34 is now replaced.
 - **9.3:** The filters of each report are listed again in `frontend/src/reports.ts`, because Desk has them only in form scripts. A test reads
   those scripts and fails when the two differ. Rows, columns and totals come from the server.
-- **9.3:** A report shows its first 100 rows, and the rest with *Show all*. *Print* prints every row.
+- **9.3:** A report showed its first 100 rows, and the rest with *Show all*, until tables got pagination (below). *Print* prints every row.
 - **9.3:** A project that is exactly paid had a credit of -0.0, which the frontend would show as "-₹0.00". `services/summary.py` now gives 0.
 - **10.1:** Desk shows a form from memory when it is opened again within 5 seconds, so a figure changed elsewhere in that time appears
   after a reload. After 5 seconds Desk reads the record again. It is Frappe's behaviour for every form, and nothing was changed for it.
@@ -143,3 +143,6 @@ Numbered by slice, for example "3.1: …".
 - **11.4:** The status ring is drawn by the app, because the donut of frappe-ui prints shares it calculates in the browser (TM-F6).
 - **11.4:** The README's screenshots were taken again as Administrator. The dashboard's is cut above the lower charts, because
   older demo records follow. Desk's shows *Flow*, which belongs to another app on the site.
+- **After 11:** Every table has the `ListFooter` of frappe-ui: 20, 50 or 100 rows, *Load more*, and how many rows of the total are
+  showing. It comes from `frappe-ui/experimental`, which may change between releases, so frappe-ui stays pinned. The server still sends a
+  whole report at once. *Tasks due soon* on the dashboard is a summary and has none.

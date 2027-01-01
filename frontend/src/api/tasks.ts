@@ -1,5 +1,5 @@
 /** Tasks together with their project's name, which the record itself does not hold. */
-import { listRecords, readRecord, readTitle, type Filter } from "./records";
+import { listPage, readRecord, readTitle, type Filter, type Page } from "./records";
 import type { Task } from "./types";
 
 export type TaskListRow = Pick<
@@ -15,8 +15,8 @@ export function listTasks(
 	text: string,
 	start: number,
 	length: number
-): Promise<TaskListRow[]> {
-	return listRecords<TaskListRow>("WF Task", {
+): Promise<Page<TaskListRow>> {
+	return listPage<TaskListRow>("WF Task", {
 		fields: [
 			"name",
 			"task_title",

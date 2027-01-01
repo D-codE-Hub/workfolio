@@ -44,7 +44,7 @@ const router = useRouter();
 const { search, filters, isFiltered } = useListQuery(["status", "priority", "project"]);
 
 const list = useRecordList(loadPage, () => [search.value, filters.value]);
-const { rows, loading, error, hasMore } = list;
+const { rows, total, pageLength, loading, error } = list;
 
 /** The address holds only the project's number. */
 const { data: projectName } = useLoad(
@@ -108,7 +108,8 @@ function getFilters(): Filter[] {
 			:rows="rows"
 			:loading="loading"
 			:error="error"
-			:has-more="hasMore"
+			v-model:page-length="pageLength"
+			:total="total"
 			@open="router.push(`/tasks/${encodeURIComponent($event.name)}`)"
 			@load-more="list.loadMore"
 			@retry="list.reload"

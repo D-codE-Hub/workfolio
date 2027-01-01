@@ -24,7 +24,7 @@ const COLUMNS: Column[] = [
 	{ key: "outstanding", label: __("Outstanding"), width: "8rem", align: "right" },
 ];
 
-const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
+const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(
 	loadPage,
 	() => props.client
 );
@@ -50,7 +50,8 @@ function loadPage(start: number, length: number) {
 			:rows="rows"
 			:loading="loading"
 			:error="error"
-			:has-more="hasMore"
+			v-model:page-length="pageLength"
+			:total="total"
 			@open="router.push(`/projects/${encodeURIComponent($event.name)}`)"
 			@load-more="loadMore"
 			@retry="reload"

@@ -154,6 +154,7 @@ in the [domain model](./domain-model.md).
 |---|---|
 | List | `frappe.client.get_list` with `doctype`, `fields`, `filters`, `or_filters`, `order_by`, `limit_start` and `limit_page_length` (20 if not sent). A linked title is a field too: `"client.client_name as client_name"` |
 | Count | `frappe.client.get_count` with `doctype` and `filters` |
+| Count a searched list | `frappe.client.get_list` with the list's `filters` and `or_filters`, and `fields` `[{"COUNT": "*", "as": "total"}]`, because `get_count` has no `or_filters` |
 | Search for a link | `frappe.desk.search.search_link` with `doctype`, `txt` and `filters`. Offer active clients only: `{"status": "Active"}` |
 | Read | `frappe.client.get` with `doctype` and `name` |
 | Create | `frappe.client.insert` with `doc`, the values and the `doctype` |

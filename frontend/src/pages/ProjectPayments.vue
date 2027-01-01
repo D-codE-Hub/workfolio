@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Every payment of one project, newest first. Only submitted ones count in the figures. */
 import { useRouter } from "vue-router";
-import { listRecords } from "../api/records";
+import { listPage } from "../api/records";
 import type { Payment } from "../api/types";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -25,9 +25,9 @@ const COLUMNS: Column[] = [
 	{ key: "amount", label: __("Amount"), width: "7rem", align: "right" },
 ];
 
-const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
+const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(
 	(start, length) =>
-		listRecords<Row>("WF Payment", {
+		listPage<Row>("WF Payment", {
 			fields: ["name", "payment_date", "payment_mode", "docstatus", "amount"],
 			filters: [["project", "=", props.project]],
 			orderBy: "payment_date desc, creation desc, name desc",
@@ -44,7 +44,8 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 		:rows="rows"
 		:loading="loading"
 		:error="error"
-		:has-more="hasMore"
+		v-model:page-length="pageLength"
+		:total="total"
 		@open="router.push(`/payments/${encodeURIComponent($event.name)}`)"
 		@load-more="loadMore"
 		@retry="reload"

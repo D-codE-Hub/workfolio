@@ -1,14 +1,13 @@
 <script setup lang="ts">
 /** A report's rows as the server sent them, wider than the page if need be. */
-import { Button } from "frappe-ui";
 import { computed, nextTick, ref, watch } from "vue";
 import type { DocType, ReportColumn, ReportResult, ReportRow } from "../api/types";
 import { EMPTY, formatDate, formatMoney, toPlainText } from "../format";
+import { PAGE_LENGTH } from "../pagination";
 import { __ } from "../translate";
 import StatusBadge from "./StatusBadge.vue";
+import TableFooter from "./TableFooter.vue";
 
-/** Thousands of rows at once would make the page slow. */
-const SHOWN_AT_FIRST = 100;
 const PATHS: Record<DocType, string> = {
 	"WF Client": "/clients",
 	"WF Project": "/projects",
@@ -21,23 +20,20 @@ const STATUSES = ["status", "task_status"];
 
 const props = defineProps<{ report: ReportResult }>();
 
-const isWhole = ref(false);
-watch(
-	() => props.report,
-	() => (isWhole.value = false)
-);
+/** The server sends every row, but thousands at once would make the page slow. */
+const pageLength = ref(PAGE_LENGTH);
+const shown = ref(PAGE_LENGTH);
+watch([() => props.report, pageLength], () => (shown.value = pageLength.value));
 
 const rows = computed(() =>
 	props.report.result.filter((row): row is ReportRow => !Array.isArray(row))
 );
-const shownRows = computed(() =>
-	isWhole.value ? rows.value : rows.value.slice(0, SHOWN_AT_FIRST)
-);
+const shownRows = computed(() => rows.value.slice(0, shown.value));
 const total = computed(() => props.report.result.find(Array.isArray));
 
 /** Paper has to show every row. */
 async function print() {
-	isWhole.value = true;
+	shown.value = rows.value.length;
 	await nextTick();
 	window.print();
 }
@@ -140,12 +136,12 @@ function getPath(row: ReportRow, { record_doctype, record_field }: ReportColumn)
 				</tbody>
 			</table>
 		</div>
-		<div
-			v-if="shownRows.length < rows.length"
-			class="flex items-center gap-3 py-3 text-base text-ink-gray-6"
-		>
-			{{ __("Showing {0} of {1} rows", [shownRows.length, rows.length]) }}
-			<Button class="print:hidden" :label="__('Show all')" @click="isWhole = true" />
-		</div>
+		<TableFooter
+			v-model:page-length="pageLength"
+			class="px-3 py-3 print:hidden"
+			:shown="shownRows.length"
+			:total="rows.length"
+			@load-more="shown += pageLength"
+		/>
 	</div>
 </template>

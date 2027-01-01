@@ -1,5 +1,5 @@
 /** Payments together with the names their record does not hold, and the money position beside them. */
-import { listRecords, readRecord, type Filter } from "./records";
+import { listPage, listRecords, readRecord, type Filter, type Page } from "./records";
 import type { Payment, ProjectFigures } from "./types";
 import { getDashboard, getProjectFigures } from "./workfolio";
 
@@ -27,8 +27,8 @@ export function listPayments(
 	text: string,
 	start: number,
 	length: number
-): Promise<PaymentListRow[]> {
-	return listRecords<PaymentListRow>("WF Payment", {
+): Promise<Page<PaymentListRow>> {
+	return listPage<PaymentListRow>("WF Payment", {
 		fields: [
 			"name",
 			"project",

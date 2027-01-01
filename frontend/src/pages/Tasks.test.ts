@@ -69,3 +69,14 @@ it("shows every status when asked", async () => {
 	await open("?status=All tasks");
 	expect(readQuery(sent[0].url).get("filters")).toBe("[]");
 });
+
+it("counts the tasks with the same filters and search when there is another page (TM-F5)", async () => {
+	const tasks = Array.from({ length: 21 }, (_, index) => ({ ...TASK, name: `T${index}` }));
+	const sent = serve({ body: { message: tasks } }, { body: { message: [{ total: 45 }] } });
+	const { page } = await open("?search=des");
+	expect(page.findAll('button[data-slot="list-row"]')).toHaveLength(20);
+	expect(page.text()).toContain("20 of 45");
+	const [list, count] = sent.map(({ url }) => readQuery(url));
+	expect(count.get("fields")).toBe('[{"COUNT":"*","as":"total"}]');
+	for (const key of ["filters", "or_filters"]) expect(count.get(key)).toBe(list.get(key));
+});

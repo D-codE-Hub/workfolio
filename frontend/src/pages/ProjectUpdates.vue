@@ -2,7 +2,7 @@
 /** Every update on the tasks of one project, newest first. Internal ones too, because this is for the team. */
 import { Badge } from "frappe-ui";
 import { useRouter } from "vue-router";
-import { listRecords } from "../api/records";
+import { listPage } from "../api/records";
 import type { UpdateRow } from "../api/types";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -22,9 +22,9 @@ const COLUMNS: Column[] = [
 	{ key: "update_date", label: __("Date"), width: "6rem", align: "right" },
 ];
 
-const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
+const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(
 	(start, length) =>
-		listRecords<Row>("WF Task Update", {
+		listPage<Row>("WF Task Update", {
 			fields: [
 				"name",
 				"update_title",
@@ -48,7 +48,8 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 		:rows="rows"
 		:loading="loading"
 		:error="error"
-		:has-more="hasMore"
+		v-model:page-length="pageLength"
+		:total="total"
 		@open="router.push(`/tasks/updates/${encodeURIComponent($event.name)}`)"
 		@load-more="loadMore"
 		@retry="reload"

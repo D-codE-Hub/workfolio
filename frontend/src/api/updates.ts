@@ -1,5 +1,5 @@
 /** Updates with their steps and files, which the server keeps in other tables. */
-import { listAttachments, listRecords, readRecord } from "./records";
+import { listAttachments, listPage, listRecords, readRecord, type Page } from "./records";
 import { readTask } from "./tasks";
 import type { Attachment, Step, TaskUpdate } from "./types";
 
@@ -21,8 +21,8 @@ export async function listTimeline(
 	task: string,
 	start: number,
 	length: number
-): Promise<TimelineUpdate[]> {
-	const updates = await listRecords<Omit<TimelineUpdate, "steps" | "attachments">>(
+): Promise<Page<TimelineUpdate>> {
+	const { rows: updates, total } = await listPage<Omit<TimelineUpdate, "steps" | "attachments">>(
 		"WF Task Update",
 		{
 			fields: [
@@ -39,17 +39,18 @@ export async function listTimeline(
 			length,
 		}
 	);
-	if (!updates.length) return [];
+	if (!updates.length) return { rows: [], total };
 	const names = updates.map((update) => update.name);
 	const [steps, attachments] = await Promise.all([
 		listSteps(names),
 		listAttachments("WF Task Update", names),
 	]);
-	return updates.map((update) => ({
+	const rows = updates.map((update) => ({
 		...update,
 		steps: steps.filter((step) => step.parent === update.name),
 		attachments: attachments.filter((file) => file.attached_to_name === update.name),
 	}));
+	return { rows, total };
 }
 
 /** What the form needs to edit an update. */

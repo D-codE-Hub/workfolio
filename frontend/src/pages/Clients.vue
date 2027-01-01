@@ -2,7 +2,7 @@
 import { Avatar, Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
-import { listRecords, type Filter } from "../api/records";
+import { listPage, type Filter } from "../api/records";
 import type { Client } from "../api/types";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -38,14 +38,14 @@ const router = useRouter();
 const { search, filters, isFiltered } = useListQuery(["status"]);
 
 const list = useRecordList<Row>(loadPage, () => [search.value, filters.value]);
-const { rows, loading, error, hasMore } = list;
+const { rows, total, pageLength, loading, error } = list;
 
 const isDialogOpen = ref(false);
 
 function loadPage(start: number, length: number) {
 	const { status } = filters.value;
 	const text = search.value.trim();
-	return listRecords<Row>("WF Client", {
+	return listPage<Row>("WF Client", {
 		fields: FIELDS,
 		filters: status ? [["status", "=", status]] : undefined,
 		orFilters: text
@@ -83,7 +83,8 @@ function loadPage(start: number, length: number) {
 			:rows="rows"
 			:loading="loading"
 			:error="error"
-			:has-more="hasMore"
+			v-model:page-length="pageLength"
+			:total="total"
 			@open="router.push(`/clients/${encodeURIComponent($event.name)}`)"
 			@load-more="list.loadMore"
 			@retry="list.reload"

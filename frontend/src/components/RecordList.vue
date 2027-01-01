@@ -1,13 +1,15 @@
 <script setup lang="ts" generic="Row extends { name: string }">
-/** Every list of records: its columns, its loading, empty and error states, and *Load more*. A cell shows its
- * plain value unless the page fills the slot `cell-<key>`. The slot `empty` replaces the empty state. */
-import { Button, Skeleton } from "frappe-ui";
+/** Every list of records: its columns, its loading, empty and error states, and its pagination. A cell shows
+ * its plain value unless the page fills the slot `cell-<key>`. The slot `empty` replaces the empty state. */
+import { Skeleton } from "frappe-ui";
 import { List, ListCell, ListHeader, ListHeaderCell, ListRow, ListRows } from "frappe-ui/list";
 import { computed } from "vue";
 import { EMPTY } from "../format";
+import { PAGE_LENGTH } from "../pagination";
 import { __ } from "../translate";
 import EmptyState from "./EmptyState.vue";
 import ErrorState from "./ErrorState.vue";
+import TableFooter from "./TableFooter.vue";
 
 export interface Column {
 	key: string;
@@ -24,10 +26,12 @@ const props = defineProps<{
 	rows: Row[];
 	loading: boolean;
 	error: unknown;
-	hasMore: boolean;
+	/** Of every page together. Left out for a list that is only a summary, which has no pagination. */
+	total?: number;
 	/** On a card that is already there, such as one with a heading. */
 	plain?: boolean;
 }>();
+const pageLength = defineModel<number>("pageLength", { default: PAGE_LENGTH });
 const emit = defineEmits<{ open: [row: Row]; loadMore: []; retry: [] }>();
 defineSlots<
 	{ [cell: `cell-${string}`]: (props: { row: Row }) => unknown } & { empty?: () => unknown }
@@ -108,8 +112,14 @@ function getText(row: Row, column: Column): string {
 		<slot v-else-if="!rows.length && !loading" name="empty">
 			<EmptyState icon="lucide-inbox" :title="__('Nothing here yet')" />
 		</slot>
-		<div v-else-if="hasMore" class="flex justify-center py-4">
-			<Button :label="__('Load more')" :loading="loading" @click="emit('loadMore')" />
-		</div>
+		<TableFooter
+			v-else-if="rows.length && total !== undefined"
+			v-model:page-length="pageLength"
+			class="border-t border-outline-gray-1 px-3 pb-1 pt-3"
+			:shown="rows.length"
+			:total="total"
+			:loading="loading"
+			@load-more="emit('loadMore')"
+		/>
 	</div>
 </template>

@@ -1,7 +1,7 @@
 <script setup lang="ts">
 /** Every task of one project, those changed last first. */
 import { useRouter } from "vue-router";
-import { listRecords } from "../api/records";
+import { listPage } from "../api/records";
 import type { Task } from "../api/types";
 import DueDate from "../components/DueDate.vue";
 import EmptyState from "../components/EmptyState.vue";
@@ -24,9 +24,9 @@ const COLUMNS: Column[] = [
 	{ key: "due_date", label: __("Due"), width: "6rem", align: "right" },
 ];
 
-const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
+const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(
 	(start, length) =>
-		listRecords<Row>("WF Task", {
+		listPage<Row>("WF Task", {
 			fields: ["name", "task_title", "status", "priority", "due_date"],
 			filters: [["project", "=", props.project]],
 			orderBy: "modified desc, name desc",
@@ -43,7 +43,8 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 		:rows="rows"
 		:loading="loading"
 		:error="error"
-		:has-more="hasMore"
+		v-model:page-length="pageLength"
+		:total="total"
 		@open="router.push(`/tasks/${encodeURIComponent($event.name)}`)"
 		@load-more="loadMore"
 		@retry="reload"

@@ -86,8 +86,12 @@ it("shows a long report in part, and prints all of it", async () => {
 	const result = Array.from({ length: 150 }, () => PAYMENTS.result[0]);
 	serve(answer({ ...PAYMENTS, result, add_total_row: 0 }));
 	const { page } = await open();
+	expect(page.findAll("tbody tr")).toHaveLength(20);
+	expect(page.text()).toContain("20 of 150");
+	await press("50");
+	expect(page.findAll("tbody tr")).toHaveLength(50);
+	await press("Load more");
 	expect(page.findAll("tbody tr")).toHaveLength(100);
-	expect(page.text()).toContain("Showing 100 of 150 rows");
 	await press("Print");
 	expect(print).toHaveBeenCalledOnce();
 	expect(page.findAll("tbody tr")).toHaveLength(150);
