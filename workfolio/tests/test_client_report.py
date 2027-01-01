@@ -4,8 +4,15 @@ import frappe
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, getdate, today
 
-from workfolio.services.client_report import get_task_report
-from workfolio.tests.factories import make_client, make_file, make_project, make_task, make_update
+from workfolio.services.client_report import get_project_report, get_task_report
+from workfolio.tests.factories import (
+	make_client,
+	make_file,
+	make_payment,
+	make_project,
+	make_task,
+	make_update,
+)
 
 MARKER = "INTERNALMARKER"
 PRINT_FORMAT = "WF Task Completion"
@@ -100,6 +107,62 @@ class TestClientReport(IntegrationTestCase):
 
 		self.assertIn("There are no work updates to report", html)
 		self.assertNotIn(MARKER, html)
+
+
+class TestProjectReport(IntegrationTestCase):
+	"""TM-R7"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.project = make_project(
+			"Shop & more", status="In Progress", notes=MARKER, project_cost=98765, start_date="2026-01-01"
+		).name
+		make_payment(43210, project=cls.project).submit()
+		cls.done = make_task("Design", project=cls.project, status="Completed", remarks=MARKER).name
+		cls.open = make_task("Build", project=cls.project).name
+		make_task("Dropped", project=cls.project, status="Cancelled")
+		for title in ("Second", "First"):
+			make_update(
+				f"{title} update",
+				task=cls.done,
+				client_visible=1,
+				update_date=add_days(today(), -1 if title == "First" else 0),
+				technical_notes=f"<p>{MARKER}</p>{image(MARKER)}",
+				steps=[{"description": "Draw", "remarks": MARKER}],
+			)
+		make_file(make_update(MARKER, task=cls.open, work_summary=MARKER).name, f"{MARKER}.txt")
+
+	def test_service_returns_the_named_fields(self):
+		"""Exactly these. Updates are grouped by task, oldest first."""
+		report = get_project_report(self.project)
+		self.assertEqual(set(report), {"client", "project", "progress", "tasks"})
+		self.assertEqual(
+			set(report["project"]), {"name", "project_name", "status", "start_date", "expected_end_date"}
+		)
+		self.assertEqual(report["progress"], {"total_tasks": 2, "completed_tasks": 1, "progress": 50})
+		self.assertEqual([task["task_title"] for task in report["tasks"]], ["Design", "Build", "Dropped"])
+		for task in report["tasks"]:
+			self.assertEqual(set(task), {"name", "task_title", "status", "completed_date", "updates"})
+		updates = [[update["update_title"] for update in task["updates"]] for task in report["tasks"]]
+		self.assertEqual(updates, [["First update", "Second update"], [], []])
+
+	def test_print_has_nothing_internal_and_no_money(self):
+		html = frappe.get_print("WF Project", self.project, "WF Project Progress")
+		for hidden in (MARKER, "98765", "98,765", "43210", "43,210", "55,555", "Outstanding", "Cost"):
+			with self.subTest(hidden=hidden):
+				self.assertNotIn(hidden, html)
+		for shown in ("Shop &amp; more", "50.0%", "1 of 2 tasks completed", "Build", "Second update", "Draw"):
+			with self.subTest(shown=shown):
+				self.assertIn(shown, html)
+
+	def test_project_without_tasks(self):
+		html = frappe.get_print("WF Project", make_project().name, "WF Project Progress")
+		self.assertIn("This project has no tasks yet", html)
+
+	def test_report_is_what_desk_prints_by_default(self):
+		"""Frappe's own format shows the cost, so a client must not be sent it by mistake."""
+		self.assertEqual(frappe.get_meta("WF Project").default_print_format, "WF Project Progress")
 
 
 def image(file_name: str) -> str:

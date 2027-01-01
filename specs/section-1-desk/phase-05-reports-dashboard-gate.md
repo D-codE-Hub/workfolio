@@ -58,6 +58,7 @@ Ordinary create, read, update, delete, submit and cancel use standard Frappe met
 | Function | Returns |
 |---|---|
 | `workfolio.api.dashboard.get_summary` | All dashboard figures and both lists |
+| `workfolio.api.dashboard.get_card` | One dashboard figure, for a number card (built in 5.3) |
 | `workfolio.api.project.get_overview` | Project, summary, recent tasks, updates and payments |
 | `workfolio.api.project.get_summaries` | Summary figures for a page of projects |
 | `workfolio.api.task.reopen` | The reopened task (built in 3.3) |

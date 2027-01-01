@@ -11,7 +11,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
 | 4 Payments | ☑4A ☑4B | Done (CI) | 86 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User. In step 4 the completed project itself had money outstanding. The repeated reference warning names the other payment. Demo Website keeps the demo's three payments, because submitted and cancelled ones cannot be deleted |
-| 5 Reports, dashboard and gate | ☑5A ☐5B ☐5C ☐5D | In progress | 99 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests |
+| 5 Reports, dashboard and gate | ☑5A ☑5B ☐5C ☐5D | In progress | 113 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests. 5B: the cards, both lists, the sidebar and the project print were checked the same way |
 
 **Desk gate:** not passed.
 
@@ -62,3 +62,12 @@ Numbered by slice, for example "3.1: …".
   date. `services/reports.py` asks for a date as well, in every report with a date range.
 - **5.2:** `WF Task Work Report` belongs to WF Task, because printing is off for WF Task Update and would be off for the
   report too. It adds the client's company, and leaves out images in the work summary, which the print format shows.
+- **5.3:** A number card can only call a method with its own filters, so the cards use a second function,
+  `workfolio.api.dashboard.get_card`. Both functions take their figures from `services/dashboard.py`.
+- **5.3:** The two lists are a Custom HTML Block. Desk's quick lists cannot sort by due date or look at the project's
+  status (PD-22). Frappe does not ship such blocks as files, so `setup/dashboard_block.py` copies it into the site
+  after install and migrate, and overwrites changes made there. Each list shows 10 rows.
+- **5.3:** PD-19 to PD-22 leave two figures open. Total projects counts cancelled ones, and completed tasks counts
+  those of cancelled projects.
+- **5.4:** `WF Project Progress` is the default print format of WF Project, because Frappe's own shows the cost. It
+  lists cancelled tasks with their status, and leaves out the project's description, which no decision calls client-safe.

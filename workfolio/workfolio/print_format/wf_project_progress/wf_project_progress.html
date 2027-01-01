@@ -1,0 +1,69 @@
+{%- set report = doc.get_client_report() -%}
+{% include "workfolio/templates/includes/wf_report_header.html" %}
+
+<div class="wf-report">
+	<h1>{{ _("Project Progress") }}</h1>
+
+	<table class="wf-details">
+		<tr>
+			<th>{{ _("Client") }}</th>
+			<td>
+				{{ report.client.client_name | e }}
+				{% if report.client.company_name %}<br>{{ report.client.company_name | e }}{% endif %}
+			</td>
+		</tr>
+		<tr>
+			<th>{{ _("Project") }}</th>
+			<td>{{ report.project.project_name | e }} ({{ report.project.name }})</td>
+		</tr>
+		<tr><th>{{ _("Status") }}</th><td>{{ _(report.project.status) }}</td></tr>
+		{% if report.project.start_date %}
+		<tr>
+			<th>{{ _("Start Date") }}</th>
+			<td>{{ frappe.utils.formatdate(report.project.start_date) }}</td>
+		</tr>
+		{% endif %}
+		{% if report.project.expected_end_date %}
+		<tr>
+			<th>{{ _("Expected End Date") }}</th>
+			<td>{{ frappe.utils.formatdate(report.project.expected_end_date) }}</td>
+		</tr>
+		{% endif %}
+		<tr>
+			<th>{{ _("Progress") }}</th>
+			<td>
+				{{ report.progress.progress }}%
+				({{ _("{0} of {1} tasks completed").format(report.progress.completed_tasks, report.progress.total_tasks) }})
+			</td>
+		</tr>
+	</table>
+
+	{% if report.tasks %}
+	<table class="wf-tasks">
+		<tr><th>{{ _("Task") }}</th><th>{{ _("Status") }}</th><th>{{ _("Completed Date") }}</th></tr>
+		{% for task in report.tasks %}
+		<tr>
+			<td>{{ task.task_title | e }}</td>
+			<td>{{ _(task.status) }}</td>
+			<td>{{ frappe.utils.formatdate(task.completed_date) if task.completed_date else "" }}</td>
+		</tr>
+		{% endfor %}
+	</table>
+	{% else %}
+	<p>{{ _("This project has no tasks yet.") }}</p>
+	{% endif %}
+
+	{% for task in report.tasks if task.updates %}
+	<div class="wf-task">
+		<h2>{{ task.task_title | e }}</h2>
+		{% for update in task.updates %}
+		<div class="wf-update">
+			<h3>{{ update.update_title | e }}</h3>
+			{% include "workfolio/templates/includes/wf_update.html" %}
+		</div>
+		{% endfor %}
+	</div>
+	{% endfor %}
+</div>
+
+{% include "workfolio/templates/includes/wf_report_footer.html" %}

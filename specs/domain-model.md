@@ -11,7 +11,8 @@ These names are global to a Frappe site. Add a name here before creating it.
 | Roles | `WF Manager`, `WF User` |
 | Reports | `WF Project Summary`, `WF Task Report`, `WF Task Work Report`, `WF Project Payment Summary`, `WF Payment History` |
 | Print formats | `WF Task Completion`, `WF Project Progress` |
-| Number cards | `WF …`, one for each figure in Phase 5 |
+| Number cards | `WF Total Projects`, `WF Active Projects`, `WF Completed Projects`, `WF Pending Tasks`, `WF Completed Tasks`, `WF Total Value`, `WF Received`, `WF Outstanding`, `WF Credit` |
+| Custom HTML block | `WF Dashboard Lists` |
 | Workspace, sidebar | `Workfolio` |
 | Naming series | `WF-CLI-.####`, `WF-PRJ-.####`, `WF-TSK-.#####`, `WF-UPD-.#####`, `WF-PAY-.#####` |
 | Web route | `/workfolio`, reserved for Section 2 |

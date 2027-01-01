@@ -3,14 +3,17 @@
 import frappe
 
 from workfolio.services.permissions import ROLES
+from workfolio.setup.dashboard_block import sync_dashboard_block
 
 
 def after_install() -> None:
 	create_roles()
+	sync_dashboard_block()
 
 
 def after_migrate() -> None:
 	create_roles()
+	sync_dashboard_block()
 
 
 def create_roles() -> None:

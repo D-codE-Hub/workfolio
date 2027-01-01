@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 from frappe.model.document import Document
 
+from workfolio.services.client_report import get_project_report
 from workfolio.services.deletion import refuse_delete_all
 from workfolio.services.payments import get_payments, has_payments
 from workfolio.services.summary import get_summaries
@@ -20,6 +21,10 @@ class WFProject(Document):
 
 	def on_trash(self):
 		refuse_delete_all(self)
+
+	def get_client_report(self) -> dict:
+		"""For the WF Project Progress print format, which uses nothing else of the project (FC10)."""
+		return get_project_report(self.name)
 
 	def validate_client_is_kept(self):
 		"""Each payment holds its project's client, so a paid project stays with that client (INV-7)."""

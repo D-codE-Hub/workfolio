@@ -1,8 +1,13 @@
 {
  "charts": [],
- "content": "[{\"id\": \"wf-overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Clients</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clients\", \"col\": 3}}, {\"id\": \"wf-projects\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"wf-projects-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"wf-tasks\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tasks</b></span>\", \"col\": 12}}, {\"id\": \"wf-tasks-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"wf-updates\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Updates</b></span>\", \"col\": 12}}, {\"id\": \"wf-updates-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Updates\", \"col\": 3}}, {\"id\": \"wf-payments\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Payments</b></span>\", \"col\": 12}}, {\"id\": \"wf-payments-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payments\", \"col\": 3}}, {\"id\": \"wf-reports\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports</b></span>\", \"col\": 12}}]",
+ "content": "[{\"id\": \"wf-overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"wf-card-total-projects\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Projects\", \"col\": 4}}, {\"id\": \"wf-card-active-projects\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Active Projects\", \"col\": 4}}, {\"id\": \"wf-card-completed-projects\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Completed Projects\", \"col\": 4}}, {\"id\": \"wf-card-pending-tasks\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Pending Tasks\", \"col\": 4}}, {\"id\": \"wf-card-completed-tasks\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Completed Tasks\", \"col\": 4}}, {\"id\": \"wf-card-total-value\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Total Value\", \"col\": 4}}, {\"id\": \"wf-card-received\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Received\", \"col\": 4}}, {\"id\": \"wf-card-outstanding\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Outstanding\", \"col\": 4}}, {\"id\": \"wf-card-credit\", \"type\": \"number_card\", \"data\": {\"number_card_name\": \"Credit\", \"col\": 4}}, {\"id\": \"wf-lists\", \"type\": \"custom_block\", \"data\": {\"custom_block_name\": \"Dashboard Lists\", \"col\": 12}}, {\"id\": \"wf-clients\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Clients</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clients\", \"col\": 3}}, {\"id\": \"wf-projects\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"wf-projects-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"wf-tasks\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tasks</b></span>\", \"col\": 12}}, {\"id\": \"wf-tasks-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"wf-updates\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Updates</b></span>\", \"col\": 12}}, {\"id\": \"wf-updates-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Updates\", \"col\": 3}}, {\"id\": \"wf-payments\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Payments</b></span>\", \"col\": 12}}, {\"id\": \"wf-payments-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payments\", \"col\": 3}}, {\"id\": \"wf-reports\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports</b></span>\", \"col\": 12}}, {\"id\": \"wf-report-project-summary\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Summary\", \"col\": 4}}, {\"id\": \"wf-report-project-payment-summary\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Project Payment Summary\", \"col\": 4}}, {\"id\": \"wf-report-payment-history\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Payment History\", \"col\": 4}}, {\"id\": \"wf-report-task-report\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Task Report\", \"col\": 4}}, {\"id\": \"wf-report-task-work-report\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Task Work Report\", \"col\": 4}}]",
  "creation": "2027-01-01 11:42:51.660344",
- "custom_blocks": [],
+ "custom_blocks": [
+  {
+   "custom_block_name": "WF Dashboard Lists",
+   "label": "Dashboard Lists"
+  }
+ ],
  "docstatus": 0,
  "doctype": "Workspace",
  "hide_custom": 0,
@@ -13,11 +18,48 @@
  "label": "Workfolio",
  "link_type": "DocType",
  "links": [],
- "modified": "2027-01-01 20:00:00.000000",
+ "modified": "2027-01-01 22:30:00.000000",
  "modified_by": "Administrator",
  "module": "Workfolio",
  "name": "Workfolio",
- "number_cards": [],
+ "number_cards": [
+  {
+   "label": "Total Projects",
+   "number_card_name": "WF Total Projects"
+  },
+  {
+   "label": "Active Projects",
+   "number_card_name": "WF Active Projects"
+  },
+  {
+   "label": "Completed Projects",
+   "number_card_name": "WF Completed Projects"
+  },
+  {
+   "label": "Pending Tasks",
+   "number_card_name": "WF Pending Tasks"
+  },
+  {
+   "label": "Completed Tasks",
+   "number_card_name": "WF Completed Tasks"
+  },
+  {
+   "label": "Total Value",
+   "number_card_name": "WF Total Value"
+  },
+  {
+   "label": "Received",
+   "number_card_name": "WF Received"
+  },
+  {
+   "label": "Outstanding",
+   "number_card_name": "WF Outstanding"
+  },
+  {
+   "label": "Credit",
+   "number_card_name": "WF Credit"
+  }
+ ],
  "owner": "Administrator",
  "public": 1,
  "quick_lists": [],
@@ -65,6 +107,46 @@
    "label": "Payments",
    "link_to": "WF Payment",
    "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Project Summary",
+   "link_to": "WF Project Summary",
+   "report_ref_doctype": "WF Project",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Project Payment Summary",
+   "link_to": "WF Project Payment Summary",
+   "report_ref_doctype": "WF Project",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Payment History",
+   "link_to": "WF Payment History",
+   "report_ref_doctype": "WF Payment",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Task Report",
+   "link_to": "WF Task Report",
+   "report_ref_doctype": "WF Task",
+   "type": "Report"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "",
+   "label": "Task Work Report",
+   "link_to": "WF Task Work Report",
+   "report_ref_doctype": "WF Task",
+   "type": "Report"
   }
  ],
  "standard": 1,

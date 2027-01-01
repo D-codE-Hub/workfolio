@@ -1,0 +1,9 @@
+.wf-lists { display: grid; grid-template-columns: repeat(auto-fit, minmax(300px, 1fr)); gap: 24px; }
+.wf-lists h4 { font-size: 14px; font-weight: 600; margin: 0 0 8px; color: var(--heading-color); }
+.wf-row { display: flex; justify-content: space-between; gap: 12px; padding: 8px 0; border-top: 1px solid var(--border-color); }
+.wf-text { min-width: 0; overflow: hidden; }
+.wf-text a { color: var(--text-color); }
+.wf-text a, .wf-text div { display: block; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.wf-side { flex: none; white-space: nowrap; }
+.wf-muted { color: var(--text-muted); }
+.wf-overdue { color: var(--red-600); font-weight: 600; }

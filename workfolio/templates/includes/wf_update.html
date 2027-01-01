@@ -1,0 +1,14 @@
+<div class="wf-date">{{ frappe.utils.formatdate(update.update_date) }}</div>
+<div>{{ update.work_summary }}</div>
+{% if update.steps %}
+<h3>{{ _("Steps") }}</h3>
+<ol>
+	{% for step in update.steps %}<li class="wf-step">{{ step | e }}</li>{% endfor %}
+</ol>
+{% endif %}
+{% if update.attachments %}
+<h3>{{ _("Attached files, sent separately") }}</h3>
+<ul>
+	{% for file_name in update.attachments %}<li>{{ file_name | e }}</li>{% endfor %}
+</ul>
+{% endif %}

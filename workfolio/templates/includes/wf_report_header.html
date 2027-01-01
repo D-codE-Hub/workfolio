@@ -1,0 +1,4 @@
+{%- set repeat = print_settings.repeat_header_footer -%}
+<div {% if repeat %}id="header-html" class="hidden-pdf"{% endif %}>
+	{% if letter_head and not no_letterhead %}<div class="letter-head">{{ letter_head }}</div>{% endif %}
+</div>
