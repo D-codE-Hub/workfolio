@@ -40,7 +40,7 @@ erDiagram
 
 ## 3. DocTypes
 
-All five records: `track_changes` on, a title field, and the title shown in links. 🔒 marks an **internal** field: `print_hide` on, and never
+All five records: `track_changes` on. All but WF Payment, which goes by its number: a title field, and the title shown in links. 🔒 marks an **internal** field: `print_hide` on, and never
 in client output.
 
 ### 3.1 WF Client
@@ -118,7 +118,7 @@ Step No. is the built-in row number (`idx`). A second number would disagree with
 | `payment_date` | Date | Yes | Default today |
 | `amount` | Currency | Yes | Greater than zero |
 | `payment_mode` | Select | Yes | Bank Transfer, UPI, Cash, Other |
-| `transaction_reference` | Data | | |
+| `transaction_reference` | Data | | A repeat gives a warning, not an error (PD-28) |
 | `notes` 🔒 | Small Text | | |
 | `amended_from` | Link → WF Payment | | Standard |
 

@@ -48,9 +48,10 @@ one is confirmed or altered.
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
 | PD-15 | Who submits, cancels and amends payments? | Both roles | Low | Confirmed 2027-01-01 |
-| PD-16 | May a payment date be in the future? | No. A payment is money already received | Low | Proposed |
-| PD-17 | May payments be recorded on a completed or cancelled project? | Yes | Low | Proposed |
-| PD-18 | May cancelled payments be deleted? | No. Only a draft can be deleted | Low | Proposed |
+| PD-16 | May a payment date be in the future? | No. A payment is money already received | Low | Confirmed 2027-01-01 |
+| PD-17 | May payments be recorded on a completed or cancelled project? | Yes | Low | Confirmed 2027-01-01 |
+| PD-18 | May cancelled payments be deleted? | No. Only a draft can be deleted | Low | Confirmed 2027-01-01 |
+| PD-28 | What if another payment has the same transaction reference? | Warn and allow it, because one transfer may cover two projects. Cancelled payments and empty references are ignored | Low | Confirmed 2027-01-01 |
 
 ## Before Phase 5
 

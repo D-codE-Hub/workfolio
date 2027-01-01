@@ -10,7 +10,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 1 Clients and projects | ☑1A ☑1B | Done (CI) | 32 | 2027-01-01 | **(B)** All five demo steps pass in Desk: 1, 2, 3 and 5 as WF User, 4 as WF Manager. In step 4 the refusal comes after *Delete All* is pressed, see 1.3 under Departures |
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
-| 4 Payments | ☐4A ☐4B | Not started | – | – | |
+| 4 Payments | ☑4A ☑4B | Done (CI) | 86 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User. In step 4 the completed project itself had money outstanding. The repeated reference warning names the other payment. Demo Website keeps the demo's three payments, because submitted and cancelled ones cannot be deleted |
 | 5 Reports, dashboard and gate | ☐5A ☐5B ☐5C ☐5D | Not started | – | – | |
 
 **Desk gate:** not passed.
@@ -53,3 +53,5 @@ Numbered by slice, for example "3.1: …".
   appeared twice. The task history now replaces itself, and so do the project figures from 2B, which had the same fault.
 - **3.3:** After *Reopen*, Desk's date picker reported an unsaved change nobody had made. The form script clears the
   Completed Date before it reloads the task.
+- **4.1:** WF Payment has no title field, because §3.6 names none and no field identifies a payment. Links show
+  its number. The domain model now says so.

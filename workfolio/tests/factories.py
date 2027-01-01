@@ -30,6 +30,21 @@ def make_update(update_title: str = "Test Update", **values) -> Document:
 	return frappe.get_doc({"doctype": "WF Task Update", "update_title": update_title, **values}).insert()
 
 
+def make_payment(amount: float = 1000, **values) -> Document:
+	"""A draft. Makes a project too, unless one is given."""
+	if "project" not in values:
+		values["project"] = make_project().name
+	values = {"payment_mode": "Cash", **values}
+	return frappe.get_doc({"doctype": "WF Payment", "amount": amount, **values}).insert()
+
+
+def amendment_of(payment: str) -> Document:
+	"""The unsaved draft that Desk's Amend button opens."""
+	draft = frappe.copy_doc(frappe.get_doc("WF Payment", payment))
+	draft.update({"docstatus": 0, "amended_from": payment})
+	return draft
+
+
 def make_file(update: str, file_name: str = "wf-test.txt") -> Document:
 	"""Attaches a private file to an update, as Desk's sidebar does."""
 	return frappe.get_doc(

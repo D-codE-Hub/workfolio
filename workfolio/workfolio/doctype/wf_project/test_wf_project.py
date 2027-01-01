@@ -2,7 +2,7 @@ import frappe
 from frappe.exceptions import InvalidDates, LinkExistsError, MandatoryError, NonNegativeError
 from frappe.tests import IntegrationTestCase
 
-from workfolio.tests.factories import make_client, make_project, make_task
+from workfolio.tests.factories import make_client, make_payment, make_project, make_task
 
 
 class TestWFProject(IntegrationTestCase):
@@ -73,3 +73,33 @@ class TestWFProject(IntegrationTestCase):
 		task = make_task()
 		with self.assertRaisesRegex(LinkExistsError, task.name):
 			frappe.delete_doc("WF Project", task.project)
+
+	def test_project_with_a_payment_cannot_be_deleted(self):
+		"""TM-P7: refused for a draft, a submitted and a cancelled payment, and the message names it."""
+		payment = make_payment()
+		for change in (None, payment.submit, payment.cancel):
+			if change:
+				change()
+			with self.subTest(docstatus=payment.docstatus):
+				with self.assertRaisesRegex(LinkExistsError, payment.name):
+					frappe.delete_doc("WF Project", payment.project)
+
+	def test_client_is_kept_after_the_first_payment(self):
+		"""TM-P8: the client can change before the first payment and not after, whatever its status."""
+		project = make_project()
+		project.client = make_client("Second Client").name
+		project.save()
+
+		payment = make_payment(project=project.name)
+		for change in (None, payment.submit, payment.cancel):
+			if change:
+				change()
+			with self.subTest(docstatus=payment.docstatus):
+				project = frappe.get_doc("WF Project", project.name)
+				project.client = make_client("Third Client").name
+				with self.assertRaisesRegex(frappe.ValidationError, "Client.*has payments"):
+					project.save()
+
+		project = frappe.get_doc("WF Project", project.name)
+		project.status = "Completed"
+		project.save()

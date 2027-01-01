@@ -1,6 +1,6 @@
 # Phase 4 — Payments
 
-> **Size:** M · **Depends on:** 2 · **Milestone:** M2 payment workflow usable · **Decisions:** PD-3, PD-15 to PD-18
+> **Size:** M · **Depends on:** 2 · **Milestone:** M2 payment workflow usable · **Decisions:** PD-3, PD-15 to PD-18, PD-28
 
 ## Goal
 
@@ -22,8 +22,10 @@ quietly changed.
 
 - All fields in §3.6, submittable, with no field editable after submission.
 - Controller: client always from the project, amount above zero, no future date, no deletion once cancelled.
+- A transaction reference already on another payment that is not cancelled gives a warning naming that payment.
+  It never blocks the save (PD-28).
 - The project controller refuses a change of client once any payment exists.
-- **Verify:** TM-Y1, TM-Y2, TM-Y3, TM-Y6, TM-Y7, TM-Y8, TM-P7, TM-P8.
+- **Verify:** TM-Y1, TM-Y2, TM-Y3, TM-Y6, TM-Y7, TM-Y8, TM-Y10, TM-P7, TM-P8.
 
 ### 4.2 — Form, list and roles
 

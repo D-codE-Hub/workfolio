@@ -84,6 +84,7 @@ finds the proof. **(B)** marks a browser check, recorded in `progress.md`.
 | TM-Y7 | Amending a cancelled payment creates a linked draft, and the original stays |
 | TM-Y8 | A submitted or cancelled payment cannot be deleted. A draft can |
 | TM-Y9 | A project with several tasks **and** several payments totals correctly (no repeated rows) |
+| TM-Y10 | A transaction reference used on another payment gives a warning and still saves. A cancelled payment or an empty reference gives none |
 
 ## R — Reports and dashboard · Phase 5
 

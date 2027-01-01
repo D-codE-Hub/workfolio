@@ -2,25 +2,38 @@
 
 import frappe
 from frappe.api.v1 import delete_doc
+from frappe.client import cancel, insert, submit
+from frappe.desk.form.load import run_onload
 from frappe.tests import IntegrationTestCase
 
 from workfolio.services.permissions import MANAGER, ROLES, USER
-from workfolio.tests.factories import make_client, make_project, make_task, make_update, make_user
+from workfolio.tests.factories import (
+	amendment_of,
+	make_client,
+	make_payment,
+	make_project,
+	make_task,
+	make_update,
+	make_user,
+)
 
 OUTSIDER = "Desk User"
-ACTIONS = ("create", "read", "write", "delete")
+ACTIONS = ("create", "read", "write", "delete", "submit", "cancel", "amend")
 EDIT = {"create", "read", "write"}
+SUBMIT = {*EDIT, "submit", "cancel", "amend"}
 ALLOWED = {
 	"WF Client": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Project": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Task": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Task Update": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
+	"WF Payment": {MANAGER: {*SUBMIT, "delete"}, USER: SUBMIT, OUTSIDER: set()},
 }
 FACTORIES = {
 	"WF Client": make_client,
 	"WF Project": make_project,
 	"WF Task": make_task,
 	"WF Task Update": make_update,
+	"WF Payment": make_payment,
 }
 
 
@@ -63,6 +76,31 @@ class TestPermissions(IntegrationTestCase):
 			with self.subTest(role=role), self.set_user(self.users[role]):
 				rows = frappe.get_list("WF Project", {"name": project.name}, ["project_cost"])
 				self.assertEqual([row.project_cost for row in rows], [100000])
+
+	def test_both_roles_see_the_payment_position(self):
+		"""TM-X3: the project form gives both roles the money figures and the payments."""
+		project = make_project(project_cost=100)
+		payment = make_payment(40, project=project.name)
+		payment.submit()
+		for role in ROLES:
+			with self.subTest(role=role), self.set_user(self.users[role]):
+				doc = frappe.get_doc("WF Project", project.name)
+				run_onload(doc)
+				summary = doc.get_onload("summary")
+				self.assertEqual((summary["received"], summary["outstanding"]), (40, 60))
+				self.assertEqual([row.name for row in doc.get_onload("payments")], [payment.name])
+
+	def test_both_roles_submit_cancel_and_amend(self):
+		"""TM-X4: by the functions REST calls."""
+		for role in ROLES:
+			with self.subTest(role=role), self.set_user(self.users[role]):
+				payment = submit(make_payment().as_dict())
+				self.assertEqual(payment.docstatus, 1)
+				self.assertEqual(cancel("WF Payment", payment.name).docstatus, 2)
+
+				amendment = insert(amendment_of(payment.name).as_dict())
+				self.assertEqual(amendment.amended_from, payment.name)
+				self.assertEqual(submit(amendment).docstatus, 1)
 
 	def test_only_the_manager_deletes(self):
 		"""TM-X5: the function behind REST's DELETE refuses a WF User."""
