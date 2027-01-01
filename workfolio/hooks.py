@@ -10,16 +10,15 @@ app_license = "mit"
 
 # required_apps = []
 
-# Each item in the list will be shown as an app in the apps page
-# add_to_apps_screen = [
-# 	{
-# 		"name": "workfolio",
-# 		"logo": "/assets/workfolio/logo.png",
-# 		"title": "Workfolio",
-# 		"route": "/workfolio",
-# 		"has_permission": "workfolio.api.permission.has_app_permission",
-# 	}
-# ]
+add_to_apps_screen = [
+	{
+		"name": "workfolio",
+		"logo": "/assets/workfolio/images/workfolio-logo.svg",
+		"title": "Workfolio",
+		"route": "/desk/workfolio",
+		"has_permission": "workfolio.services.permissions.has_app_permission",
+	}
+]
 
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
@@ -96,7 +95,8 @@ app_license = "mit"
 # ------------
 
 # before_install = "workfolio.install.before_install"
-# after_install = "workfolio.install.after_install"
+after_install = "workfolio.setup.install.after_install"
+after_migrate = "workfolio.setup.install.after_migrate"
 
 # Uninstallation
 # ------------
@@ -278,4 +278,3 @@ app_license = "mit"
 # ------------
 # List of apps whose translatable strings should be excluded from this app's translations.
 # ignore_translatable_strings_from = []
-

@@ -6,7 +6,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 
 | Phase | Sections built | Status | Tests | Date | Notes |
 |---|---|---|---|---|---|
-| 0 Foundation | ☐0A ☐0B | Not started | – | – | |
+| 0 Foundation | ☑0A ☑0B | Done (CI) | 13 | 2027-01-01 | On `entrova.com`. TM-S1: migrated twice by hand in each section, comparing a checksum of every table. No schema changed, and no other app lost or gained a record. **(B)** 0.4: a WF User and a WF Manager see the workspace and app entry, a user without a WF role sees neither |
 | 1 Clients and projects | ☐1A ☐1B | Not started | – | – | |
 | 2 Tasks and progress | ☐2A ☐2B | Not started | – | – | |
 | 3 Work documentation | ☐3A ☐3B | Not started | – | – | |
@@ -31,4 +31,8 @@ Sections: ☐ not built, ☑ built. Status values: Not started, In progress, Don
 
 ## Departures
 
-Numbered by slice, for example "3.1: …". None yet.
+Numbered by slice, for example "3.1: …".
+
+- **0.1:** Workfolio was already installed on `entrova.com` when the phase started, so it was not installed again.
+  The site was backed up before the first migrate instead. `after_install` will therefore not run there, and the
+  roles from 0.3 will arrive through `after_migrate`.

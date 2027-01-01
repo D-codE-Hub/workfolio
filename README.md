@@ -2,15 +2,37 @@
 
 Project, Task, Work Documentation & Payment Management
 
+Workfolio needs **Frappe v16** and nothing else. It can share a site with ERPNext or other apps, but uses
+nothing from them.
+
+### Requirements
+
+- Frappe Framework v16 (`version-16`)
+- Python 3.14 or later
+
 ### Installation
 
-You can install this app using the [bench](https://github.com/frappe/bench) CLI:
+You can install this app using the [bench](https://github.com/frappe/bench) CLI. Back up the site first if it
+already holds data:
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
 bench get-app $URL_OF_THIS_REPO --branch develop
-bench install-app workfolio
+bench --site $SITE backup --with-files
+bench --site $SITE install-app workfolio
 ```
+
+Amounts use the site's currency, and dates use its time zone. Both are set in System Settings.
+
+### Tests
+
+```bash
+bench --site $SITE set-config allow_tests true   # once
+bench --site $SITE run-tests --app workfolio
+bench --site $SITE run-tests --module workfolio.tests.test_install
+```
+
+Keep `--app` or `--module`. Without them, bench runs the tests of every app on the site.
 
 ### Contributing
 
@@ -27,6 +49,7 @@ Pre-commit is configured to use the following tools for checking and formatting 
 - eslint
 - prettier
 - pyupgrade
+
 ### CI
 
 This app can use GitHub Actions for CI. The following workflows are configured:

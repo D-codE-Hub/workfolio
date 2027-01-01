@@ -1,0 +1,37 @@
+{
+ "charts": [],
+ "content": "[{\"id\": \"wf-overview\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eOverview\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-clients\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eClients\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-projects\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eProjects\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-tasks\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eTasks\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-updates\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eUpdates\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-payments\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003ePayments\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}, {\"id\": \"wf-reports\", \"type\": \"header\", \"data\": {\"text\": \"\\u003cspan class=\\\"h4\\\"\\u003e\\u003cb\\u003eReports\\u003c/b\\u003e\\u003c/span\\u003e\", \"col\": 12}}]",
+ "creation": "2027-01-01 11:42:51.660344",
+ "custom_blocks": [],
+ "docstatus": 0,
+ "doctype": "Workspace",
+ "hide_custom": 0,
+ "icon": "briefcase",
+ "idx": 0,
+ "indicator_color": "green",
+ "is_hidden": 0,
+ "label": "Workfolio",
+ "link_type": "DocType",
+ "links": [],
+ "modified": "2027-01-01 11:42:51.660344",
+ "modified_by": "Administrator",
+ "module": "Workfolio",
+ "name": "Workfolio",
+ "number_cards": [],
+ "owner": "Administrator",
+ "public": 1,
+ "quick_lists": [],
+ "roles": [
+  {
+   "role": "WF Manager"
+  },
+  {
+   "role": "WF User"
+  }
+ ],
+ "sequence_id": 0.0,
+ "shortcuts": [],
+ "standard": 1,
+ "title": "Workfolio",
+ "type": "Workspace"
+}

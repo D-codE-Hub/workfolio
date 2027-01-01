@@ -10,17 +10,17 @@ one is confirmed or altered.
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
-| PD-25 | Which existing site is Workfolio installed on? | No new site is created. **The owner names the site.** | Medium: data must be moved | **Open** |
+| PD-25 | Which existing site is Workfolio installed on? | `entrova.com`. No new site is created | Medium: data must be moved | Confirmed 2027-01-01 |
 
 ## Before Phase 1
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
 | PD-1 | What prefix avoids name conflicts? | `WF` on every global name, `WF-` on naming series | **High**: renames tables and roles | Confirmed 2027-01-01 |
-| PD-2 | How are clients identified? | By number (`WF-CLI-0001`), with the client name shown everywhere. Two clients may share a name | Medium | Proposed |
-| PD-3 | May a project's client change? | Yes, until it has a payment of any status. After that, no | Low | Proposed |
+| PD-2 | How are clients identified? | By number (`WF-CLI-0001`), with the client name shown everywhere. Two clients may share a name | Medium | Confirmed 2027-01-01 |
+| PD-3 | May a project's client change? | Yes, until it has a payment of any status. After that, no | Low | Confirmed 2027-01-01 |
 | PD-4 | Who may see money? | Everyone with a Workfolio role. Cost, payments and money columns are never restricted | Low | Confirmed 2027-01-01 |
-| PD-5 | Which roles are there, and how do they differ? | `WF Manager` and `WF User`. They do the same work. Only the Manager deletes, and only records nothing links to | Low | Two roles: confirmed 2027-01-01. The delete rule: Proposed |
+| PD-5 | Which roles are there, and how do they differ? | `WF Manager` and `WF User`. They do the same work. Only the Manager deletes, and only records nothing links to | Low | Confirmed 2027-01-01 |
 
 ## Before Phase 2
 
