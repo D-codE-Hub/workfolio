@@ -1,4 +1,4 @@
-import { flushPromises, mount } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
 import { setBoot } from "../session";
 import { makeBoot } from "../test/boot";
@@ -29,6 +29,8 @@ afterEach(() => {
 	vi.unstubAllGlobals();
 	vi.restoreAllMocks();
 });
+// Runs before the cleanup above, and stops the text editor's timer, which would outlive the test environment.
+enableAutoUnmount(afterEach);
 
 async function openDialog(name: string | null) {
 	const wrapper = mount(ProjectDialog, {
