@@ -26,7 +26,7 @@ already holds data:
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app $URL_OF_THIS_REPO --branch develop
+bench get-app https://github.com/D-codE-Hub/workfolio.git --branch v2.0.0
 bench --site $SITE backup --with-files
 bench --site $SITE install-app workfolio
 bench build --app workfolio
@@ -75,10 +75,11 @@ schedule while the scheduler runs, but only on the same disk.
 
 ### Upgrade
 
-Back up first. Then:
+Back up first. Then, with the version you want from the [releases](https://github.com/D-codE-Hub/workfolio/releases):
 
 ```bash
-cd $PATH_TO_YOUR_BENCH/apps/workfolio && git pull
+cd $PATH_TO_YOUR_BENCH/apps/workfolio
+git fetch upstream tag v2.0.0 && git checkout v2.0.0
 cd $PATH_TO_YOUR_BENCH
 bench setup requirements --node workfolio
 bench --site $SITE migrate
