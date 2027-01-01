@@ -7,7 +7,7 @@ nothing from them.
 
 Work in the frontend at `/workfolio`, or in Desk at `/desk/workfolio`. Both show the same records.
 
-![The dashboard, with money, work, tasks due soon and recent updates](docs/screenshots/dashboard.png)
+![The dashboard, with the money figures, payments received by month, and the work figures](docs/screenshots/dashboard.png)
 
 | Project | Task | Desk |
 |---|---|---|

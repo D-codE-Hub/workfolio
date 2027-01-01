@@ -111,7 +111,7 @@ one is confirmed or altered.
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
-| PD-47 | What does the frontend look like? | Indigo as the one accent, a light sidebar, and the page as one white sheet. A first version in the logo's teal with a dark sidebar was refused by the owner on 2027-01-01. Status colours stay as they were | Low | Proposed |
-| PD-48 | What do the month charts count? | The last 12 calendar months, this one included, and empty months as zero. Submitted payments by payment date, and completed tasks by completed date. Cancelled projects count, as in the figures *Received* and *Completed tasks* | Low | Proposed |
-| PD-49 | Which projects are under *Most outstanding*? | The 5 that owe most, without cancelled ones (PD-19) and those that owe nothing | Low | Proposed |
-| PD-50 | Which projects does the status chart count? | All of them, cancelled ones included, so the statuses add up to *Projects* | Low | Proposed |
+| PD-47 | What does the frontend look like? | Indigo as the one accent, a light sidebar, and the page as one white sheet. A first version in the logo's teal with a dark sidebar was refused by the owner on 2027-01-01. Status colours stay as they were | Low | Confirmed 2027-01-01 |
+| PD-48 | What do the month charts count? | The last 12 calendar months, this one included, and empty months as zero. Submitted payments by payment date, and completed tasks by completed date. Cancelled projects count, as in the figures *Received* and *Completed tasks* | Low | Confirmed 2027-01-01 |
+| PD-49 | Which projects are under *Most outstanding*? | The 5 that owe most, without cancelled ones (PD-19) and those that owe nothing | Low | Confirmed 2027-01-01 |
+| PD-50 | Which projects does the status chart count? | All of them, cancelled ones included, so the statuses add up to *Projects* | Low | Confirmed 2027-01-01 |
