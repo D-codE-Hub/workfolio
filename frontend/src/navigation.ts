@@ -67,7 +67,7 @@ export const USER_MENU = [
 	{
 		label: __("Open Desk"),
 		icon: "lucide-app-window",
-		onClick: () => window.location.assign("/desk/workfolio"),
+		onClick: () => window.location.assign("/app/workfolio"),
 	},
 	{ label: __("Log out"), icon: "lucide-log-out", onClick: signOut },
 ];

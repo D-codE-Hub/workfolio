@@ -1,7 +1,7 @@
 """Nothing internal reaches a client (INV-9). Every internal text holds a marker, and no output may contain it."""
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
 
 from workfolio.services.client_report import get_project_report, get_task_report
@@ -19,7 +19,7 @@ PRINT_FORMAT = "WF Task Completion"
 PIXEL = "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg=="
 
 
-class TestClientReport(IntegrationTestCase):
+class TestClientReport(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -109,7 +109,7 @@ class TestClientReport(IntegrationTestCase):
 		self.assertNotIn(MARKER, html)
 
 
-class TestProjectReport(IntegrationTestCase):
+class TestProjectReport(FrappeTestCase):
 	"""TM-R7"""
 
 	@classmethod

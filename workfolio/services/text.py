@@ -2,9 +2,9 @@
 
 import json
 
+from bs4 import BeautifulSoup
 from frappe.model.document import Document
 from frappe.utils import sanitize_html
-from frappe.utils.html_utils import has_html_tags
 
 
 def clean_formatted_text(doc: Document) -> None:
@@ -15,6 +15,11 @@ def clean_formatted_text(doc: Document) -> None:
 		text = doc.get(field.fieldname)
 		if text and (is_json(text) or not has_html_tags(text)):
 			doc.set(field.fieldname, sanitize_html(text, always_sanitize=True))
+
+
+def has_html_tags(text: str) -> bool:
+	"""The same test that Frappe v15 uses to skip a text."""
+	return bool(BeautifulSoup(text, "html.parser").find())
 
 
 def is_json(text: str) -> bool:

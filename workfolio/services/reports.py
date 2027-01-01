@@ -18,6 +18,15 @@ def conditions(filters: dict, fields: dict[str, str], date_field: str | None = N
 	return rows + dates
 
 
+def client_condition(filters: dict) -> list[list]:
+	"""For a record that has a project and no client. Frappe v15 cannot filter on a field of a linked record.
+	The caller's own query still checks permissions."""
+	if not filters.get("client"):
+		return []
+	projects = frappe.get_all("WF Project", filters={"client": filters["client"]}, pluck="name")
+	return [["project", "in", projects]]
+
+
 def column(label: str, fieldname: str, fieldtype: str = "Data", width: int = 120, **values) -> dict:
 	"""Desk draws text as HTML, so the report's script escapes every column marked `is_text` (FC17)."""
 	values = {"label": label, "fieldname": fieldname, "fieldtype": fieldtype, "width": width, **values}

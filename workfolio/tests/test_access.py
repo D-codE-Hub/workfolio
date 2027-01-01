@@ -1,15 +1,14 @@
 import frappe
 from frappe.apps import get_apps
-from frappe.boot import get_app_data
-from frappe.desk.desktop import get_workspaces
-from frappe.tests import IntegrationTestCase
+from frappe.desk.desktop import get_workspace_sidebar_items
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio import hooks
 from workfolio.services.permissions import ROLES
 from workfolio.tests.factories import make_user
 
 
-class TestRoles(IntegrationTestCase):
+class TestRoles(FrappeTestCase):
 	def test_install_creates_both_roles(self):
 		"""TM-S7: both roles exist after installing, before any migrate."""
 		for role in ROLES:
@@ -29,7 +28,7 @@ class TestRoles(IntegrationTestCase):
 		self.assertEqual(frappe.db.get_value("Role", ROLES[0], "desk_access"), 0)
 
 
-class TestWorkspaceAccess(IntegrationTestCase):
+class TestWorkspaceAccess(FrappeTestCase):
 	"""Slice 0.4: only a user with a WF role sees the workspace and the app entry."""
 
 	def test_each_wf_role_sees_workfolio(self):
@@ -38,10 +37,10 @@ class TestWorkspaceAccess(IntegrationTestCase):
 				self.assertTrue(sees_workspace())
 				self.assertTrue(sees_app_entry())
 
-	def test_the_app_entry_opens_the_frontend_and_keeps_a_link_to_desk(self):
+	def test_the_app_entry_opens_the_frontend(self):
 		"""PD-44"""
-		app = next(app for app in get_app_data() if app["app_name"] == "workfolio")
-		self.assertEqual((app["app_route"], app["desk_route"]), ("/workfolio", "/desk/workfolio"))
+		app = next(app for app in get_apps() if app["name"] == "workfolio")
+		self.assertEqual(app["route"], "/workfolio")
 
 	def test_a_user_without_a_wf_role_does_not(self):
 		with self.set_user(make_user("Desk User")):
@@ -51,7 +50,7 @@ class TestWorkspaceAccess(IntegrationTestCase):
 
 def sees_workspace() -> bool:
 	forget_request()
-	return "Workfolio" in [page["name"] for page in get_workspaces()["pages"]]
+	return "Workfolio" in [page["name"] for page in get_workspace_sidebar_items()["pages"]]
 
 
 def sees_app_entry() -> bool:

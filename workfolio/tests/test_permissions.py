@@ -7,7 +7,7 @@ from frappe.api.v1 import delete_doc
 from frappe.client import cancel, delete, get, get_count, get_list, insert, set_value, submit
 from frappe.desk.form.load import run_onload
 from frappe.desk.search import search_link
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils.print_format import download_pdf
 
 from workfolio.services.permissions import MANAGER, ROLES, USER
@@ -42,7 +42,7 @@ FACTORIES = {
 }
 
 
-class TestPermissions(IntegrationTestCase):
+class TestPermissions(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

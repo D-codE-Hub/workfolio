@@ -1,6 +1,6 @@
 import frappe
 from frappe.desk.form.load import run_onload
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio.services.summary import get_summaries
 from workfolio.tests.factories import make_client, make_payment, make_project, make_task, make_tasks
@@ -28,7 +28,7 @@ MONEY_EXAMPLES = {
 }
 
 
-class TestTaskFigures(IntegrationTestCase):
+class TestTaskFigures(FrappeTestCase):
 	def test_worked_examples(self):
 		"""TM-T8, the progress column: all seven in one call, so projects are not mixed up."""
 		client = make_client().name
@@ -81,7 +81,7 @@ class TestTaskFigures(IntegrationTestCase):
 		self.assertEqual(get_summaries([]), {})
 
 
-class TestMoneyFigures(IntegrationTestCase):
+class TestMoneyFigures(FrappeTestCase):
 	def test_worked_examples(self):
 		"""TM-Y5: E1 to E7 in one call. TM-Y9: they have several tasks and several payments too, and the
 		totals do not repeat."""
@@ -119,7 +119,7 @@ class TestMoneyFigures(IntegrationTestCase):
 		self.assertEqual(money(project)[1:], (0, 0))
 
 
-class TestProjectForm(IntegrationTestCase):
+class TestProjectForm(FrappeTestCase):
 	def test_the_form_gets_the_summary(self):
 		"""Slice 2.4: the figures are sent with the form, and are not fields of the project (INV-11)."""
 		project = make_project()

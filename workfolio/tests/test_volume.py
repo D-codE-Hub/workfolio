@@ -8,7 +8,7 @@ import frappe
 from frappe.client import get_list
 from frappe.desk.query_report import run
 from frappe.desk.search import search_link
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import getdate, now_datetime, today
 
 from workfolio.api.dashboard import get_card, get_charts, get_summary
@@ -27,7 +27,7 @@ REPORTS = (
 )
 
 
-class TestVolume(IntegrationTestCase):
+class TestVolume(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -49,40 +49,40 @@ class TestVolume(IntegrationTestCase):
 
 	def test_the_lists_of_the_frontend_answer_in_time(self):
 		"""TM-R8, slice 10.2: the first page of each list, and the same with a search."""
-		title, names = "project.project_name", ["name", "project.project_name as project_name"]
-		due = {"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}
+		names = ["name", "project.project_name as project_name"]
+		due = "ifnull(due_date, '9999-12-31') as due_order"
+		by_project = ("WF Project", "project_name")
 		latest = "payment_date desc, creation desc, name desc"
 		lists = {
-			"clients": ("WF Client", ["name"], ["client_name", "company_name"], "client_name asc, name asc"),
+			"clients": ("WF Client", ["name"], ["client_name", "company_name"], {}, "client_name asc, name asc"),
 			"projects": (
 				"WF Project",
 				["name", "client.client_name as client_name"],
-				["project_name", "client.client_name"],
+				["project_name"],
+				{"client": ("WF Client", "client_name")},
 				"creation desc, name desc",
 			),
 			"tasks": (
 				"WF Task",
 				[*names, due],
-				["task_title", title],
+				["task_title"],
+				{"project": by_project},
 				"due_order asc, creation desc, name desc",
 			),
 			"payments": (
 				"WF Payment",
 				[*names, "client.client_name as client_name"],
-				["name", title, "client.client_name", "transaction_reference"],
+				["name", "transaction_reference"],
+				{"project": by_project, "client": ("WF Client", "client_name")},
 				latest,
 			),
 		}
 		with self.set_user(self.user):
-			for name, (doctype, fields, searched, order) in lists.items():
+			for name, (doctype, fields, searched, links, order) in lists.items():
 				for text in ("", "9"):
-					search = [[field, "like", f"%{text}%"] for field in searched] if text else None
+					call = partial(first_page, doctype, fields, searched, links, order, text)
 					with self.subTest(list=name, search=text):
-						query = {"fields": fields, "or_filters": search, "order_by": order}
-						self.assert_in_time(
-							f"{name} {text and 'search'}",
-							partial(get_list, doctype, **query, limit_page_length=21),
-						)
+						self.assert_in_time(f"{name} {text and 'search'}", call)
 			self.assert_in_time("link search", lambda: search_link("WF Task", "9", filters={}))
 
 	def assert_in_time(self, name: str, call) -> None:
@@ -102,6 +102,17 @@ class TestVolume(IntegrationTestCase):
 		):
 			with self.subTest(report=report):
 				self.assertGreaterEqual(len(run(report, {})["result"]), rows)
+
+
+def first_page(doctype: str, fields: list, searched: list, links: dict, order: str, text: str) -> list:
+	"""As the frontend asks for it: a search first looks up the linked records by their title."""
+	like, search = f"%{text}%", None
+	if text:
+		search = [[field, "like", like] for field in searched]
+		for field, (linked, title) in links.items():
+			found = get_list(linked, filters=[[title, "like", like]], limit_page_length=0)
+			search.append([field, "in", [row.name for row in found]])
+	return get_list(doctype, fields=fields, or_filters=search, order_by=order, limit_page_length=21)
 
 
 def fill() -> list[str]:

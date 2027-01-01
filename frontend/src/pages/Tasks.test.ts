@@ -72,11 +72,20 @@ it("shows every status when asked", async () => {
 
 it("counts the tasks with the same filters and search when there is another page (TM-F5)", async () => {
 	const tasks = Array.from({ length: 21 }, (_, index) => ({ ...TASK, name: `T${index}` }));
-	const sent = serve({ body: { message: tasks } }, { body: { message: [{ total: 45 }] } });
+	const sent = serve(
+		{ body: { message: [{ name: "WF-PRJ-0001" }] } },
+		{ body: { message: tasks } },
+		{ body: { message: [{ total: 45 }] } }
+	);
 	const { page } = await open("?search=des");
 	expect(page.findAll('button[data-slot="list-row"]')).toHaveLength(20);
 	expect(page.text()).toContain("20 of 45");
-	const [list, count] = sent.map(({ url }) => readQuery(url));
-	expect(count.get("fields")).toBe('[{"COUNT":"*","as":"total"}]');
-	for (const key of ["filters", "or_filters"]) expect(count.get(key)).toBe(list.get(key));
+	const [projects, list, count] = sent;
+	expect(readQuery(projects.url).get("filters")).toBe('[["project_name","like","%des%"]]');
+	expect(list.body.or_filters).toEqual([
+		["task_title", "like", "%des%"],
+		["project", "in", ["WF-PRJ-0001"]],
+	]);
+	expect(count.body.fields).toEqual(["count(name) as total"]);
+	for (const key of ["filters", "or_filters"]) expect(count.body[key]).toEqual(list.body[key]);
 });

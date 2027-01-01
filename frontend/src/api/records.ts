@@ -5,12 +5,9 @@ import type { Attachment, DocType, LinkOption, Payment, Records } from "./types"
 
 export type Filter = [field: string, operator: string, value: unknown];
 
-/** A value the server computes, such as `{ IFNULL: ["due_date", "'9999-12-31'"], as: "due_order" }`. */
-export type ComputedField = Record<string, string | string[]>;
-
 export interface ListQuery {
-	/** May hold a linked title, such as `client.client_name as client_name`. */
-	fields: (string | ComputedField)[];
+	/** May hold a linked title, such as `client.client_name as client_name`, or a computed value. */
+	fields: string[];
 	filters?: Filter[];
 	/** A record needs to match only one of these. */
 	orFilters?: Filter[];
@@ -25,7 +22,9 @@ export function listRecords<Row>(
 	doctype: DocType | "File" | "WF Task Update Step",
 	query: ListQuery
 ): Promise<Row[]> {
-	return get<Row[]>("frappe.client.get_list", {
+	// A search may name more linked records than an address can hold.
+	const request = query.orFilters ? post : get;
+	return request<Row[]>("frappe.client.get_list", {
 		doctype,
 		parent: query.parent,
 		fields: query.fields,
@@ -54,13 +53,40 @@ export async function listPage<Row>(
 	return { rows: rows.slice(0, length), total: await countRecords(doctype, query) };
 }
 
+/**
+ * Records with the text in one of their own fields, or in the title of a record they link to. Frappe v15 cannot
+ * filter on a field of a linked record, so the linked records are looked up first.
+ */
+export async function searchFilters(
+	text: string,
+	fields: string[],
+	links: Record<string, keyof typeof TITLE_FIELDS> = {}
+): Promise<Filter[]> {
+	const pattern = `%${text}%`;
+	const linked = await Promise.all(
+		Object.entries(links).map(async ([field, doctype]): Promise<Filter> => {
+			const found = await listRecords<{ name: string }>(doctype, {
+				fields: ["name"],
+				filters: [[TITLE_FIELDS[doctype], "like", pattern]],
+				length: 0,
+			});
+			return [field, "in", found.map(({ name }) => name)];
+		})
+	);
+	return [
+		...fields.map((field): Filter => [field, "like", pattern]),
+		// Without a match there is nothing to add, and an empty list would match an empty field.
+		...linked.filter(([, , names]) => (names as string[]).length),
+	];
+}
+
 /** Not `get_count`, which cannot search in several fields. */
 async function countRecords(
 	doctype: DocType,
 	{ filters, orFilters }: ListQuery
 ): Promise<number> {
 	const [{ total }] = await listRecords<{ total: number }>(doctype, {
-		fields: [{ COUNT: "*", as: "total" }],
+		fields: ["count(name) as total"],
 		filters,
 		orFilters,
 		length: 1,

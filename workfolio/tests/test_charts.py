@@ -3,7 +3,7 @@
 from unittest.mock import patch
 
 from frappe.permissions import add_user_permission
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, add_months, get_first_day, today
 
 from workfolio.api.dashboard import get_charts, get_summary
@@ -15,7 +15,7 @@ from workfolio.tests.factories import make_client, make_payment, make_project, m
 HUGE = 10**11
 
 
-class TestMonths(IntegrationTestCase):
+class TestMonths(FrappeTestCase):
 	def setUp(self):
 		self.this_month = get_first_day(today())
 		self.first_month = add_months(self.this_month, 1 - MONTHS)
@@ -57,7 +57,7 @@ class TestMonths(IntegrationTestCase):
 		self.assertEqual(months[-4:], ["2025-12", "2026-01", "2026-02", "2026-03"])
 
 
-class TestProjects(IntegrationTestCase):
+class TestProjects(FrappeTestCase):
 	def test_statuses_add_up_to_the_figure(self):
 		"""TM-R9, PD-50"""
 		before = get_charts()["projects_by_status"]

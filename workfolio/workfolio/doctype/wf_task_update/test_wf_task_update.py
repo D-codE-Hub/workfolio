@@ -1,14 +1,13 @@
 import frappe
-from frappe.desk.form.linked_with import delete_all_linked_docs, get_linked_docs_to_delete
 from frappe.exceptions import CannotChangeConstantError, LinkExistsError, MandatoryError
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
 
 from workfolio.services.permissions import USER
 from workfolio.tests.factories import make_file, make_project, make_task, make_update, make_user
 
 
-class TestWFTaskUpdate(IntegrationTestCase):
+class TestWFTaskUpdate(FrappeTestCase):
 	def test_needs_a_task_title_summary_and_date(self):
 		"""TM-U1: the four are required, and the project is filled in."""
 		task = make_task()
@@ -82,9 +81,9 @@ class TestWFTaskUpdate(IntegrationTestCase):
 		# Desk's Duplicate starts hidden too.
 		self.assertFalse(frappe.copy_doc(visible, ignore_no_copy=False).client_visible)
 
-	def test_delete_all_is_refused(self):
-		"""TM-X6: Delete All on a task does not take its updates with it."""
+	def test_deleting_with_its_task_is_refused(self):
+		"""TM-X6: one request cannot delete a task and its updates."""
 		update = make_update()
-		linked = get_linked_docs_to_delete("WF Task", update.task)["docs"]
+		update.delete()
 		with self.assertRaisesRegex(LinkExistsError, "one by one"):
-			delete_all_linked_docs(linked, "WF Task", update.task)
+			frappe.delete_doc("WF Task", update.task)

@@ -10,19 +10,19 @@ from functools import cached_property
 from pathlib import Path
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio import hooks
 from workfolio.services.permissions import ROLES
 
 PREFIX = "WF "
 SERIES_PREFIX = "WF-"
-# The only records called Workfolio itself (domain model §1).
-APP_NAMED = {("Workspace", "Workfolio"), ("Sidebar", "Workfolio")}
+# The only record called Workfolio itself (domain model §1).
+APP_NAMED = {("Workspace", "Workfolio")}
 OWN_APPS = ("frappe", "workfolio")
 
 
-class TestStandalone(IntegrationTestCase):
+class TestStandalone(FrappeTestCase):
 	def setUp(self):
 		self.files = AppFiles(Path(frappe.get_app_path("workfolio")))
 

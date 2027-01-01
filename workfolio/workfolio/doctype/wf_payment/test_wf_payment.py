@@ -1,12 +1,12 @@
 import frappe
 from frappe.api.v1 import update_doc
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
 from workfolio.tests.factories import amendment_of, make_client, make_payment, make_project
 
 
-class TestWFPayment(IntegrationTestCase):
+class TestWFPayment(FrappeTestCase):
 	def test_client_comes_from_the_project(self):
 		"""TM-Y1: the client comes from the project, whatever is sent."""
 		project = make_project()
@@ -86,7 +86,7 @@ class TestWFPayment(IntegrationTestCase):
 		self.assertFalse(frappe.db.exists("WF Payment", draft.name))
 
 
-class TestRepeatedReference(IntegrationTestCase):
+class TestRepeatedReference(FrappeTestCase):
 	"""TM-Y10: a warning that never blocks."""
 
 	def setUp(self):

@@ -9,7 +9,7 @@ from frappe.client import delete, get_list, set_value
 from frappe.desk.form.load import run_onload
 from frappe.desk.query_report import export_query, run
 from frappe.permissions import add_user_permission
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
 from workfolio.api import dashboard, project, report, session, task
@@ -47,7 +47,7 @@ UPDATE = {
 POST_ONLY = {task.reopen}
 
 
-class TestAccess(IntegrationTestCase):
+class TestAccess(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -96,7 +96,7 @@ class TestAccess(IntegrationTestCase):
 			self.assertEqual(methods, ("POST",))
 
 
-class TestUnknownAndForbidden(IntegrationTestCase):
+class TestUnknownAndForbidden(FrappeTestCase):
 	"""TM-A2"""
 
 	@classmethod
@@ -144,7 +144,7 @@ class TestUnknownAndForbidden(IntegrationTestCase):
 				self.assertIs(error, frappe.PermissionError)
 
 
-class TestProject(IntegrationTestCase):
+class TestProject(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()
@@ -227,7 +227,7 @@ class TestProject(IntegrationTestCase):
 				project.get_summaries(wrong)
 
 
-class TestOtherResponses(IntegrationTestCase):
+class TestOtherResponses(FrappeTestCase):
 	"""TM-A4"""
 
 	@classmethod
@@ -303,7 +303,7 @@ class TestOtherResponses(IntegrationTestCase):
 		with self.set_user(self.user):
 			rows = get_list(
 				"WF Task",
-				fields=["name", {"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}],
+				fields=["name", "ifnull(due_date, '9999-12-31') as due_order"],
 				filters=[["project", "=", project]],
 				order_by="due_order asc, creation desc, name desc",
 			)
@@ -323,10 +323,7 @@ class TestOtherResponses(IntegrationTestCase):
 					"client.client_name as client_name",
 				],
 				filters=[["docstatus", "=", 0], ["project", "=", project]],
-				or_filters=[
-					["project.project_name", "like", "%Findable%"],
-					["client.client_name", "like", "%Findable%"],
-				],
+				or_filters=[["name", "like", "%Findable%"], ["project", "in", find_projects("Findable")]],
 			)
 		self.assertEqual(
 			[dict(row) for row in rows],
@@ -342,12 +339,9 @@ class TestOtherResponses(IntegrationTestCase):
 		with self.set_user(self.user):
 			rows = get_list(
 				"WF Payment",
-				fields=[{"COUNT": "*", "as": "total"}],
+				fields=["count(name) as total"],
 				filters=[["docstatus", "=", 0]],
-				or_filters=[
-					["project.project_name", "like", "%Countable%"],
-					["client.client_name", "like", "%Countable%"],
-				],
+				or_filters=[["name", "like", "%Countable%"], ["project", "in", find_projects("Countable")]],
 				limit_page_length=1,
 			)
 		self.assertEqual([dict(row) for row in rows], [{"total": 3}])
@@ -421,6 +415,12 @@ class TestOtherResponses(IntegrationTestCase):
 		self.assertEqual([row.name for row in rows[1:]], [two.name, one.name])
 		self.assertEqual(rows[2].remarks, "Note")
 		self.assertEqual([row.name for row in files], [file.name])
+
+
+def find_projects(text: str) -> list[str]:
+	"""The first step of a search by the title of a linked record."""
+	rows = get_list("WF Project", filters=[["project_name", "like", f"%{text}%"]], limit_page_length=0)
+	return [row.name for row in rows]
 
 
 def error_of(function, name: str) -> tuple[type, str]:

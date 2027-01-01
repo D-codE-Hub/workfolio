@@ -25,7 +25,7 @@ def count_tasks(projects: list[str]) -> defaultdict[str, Counter]:
 	rows = frappe.get_all(
 		"WF Task",
 		filters={"project": ["in", projects]},
-		fields=["project", "status", {"COUNT": "name", "as": "tasks"}],
+		fields=["project", "status", "count(name) as tasks"],
 		group_by="project, status",
 		order_by=None,
 	)

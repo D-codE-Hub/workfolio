@@ -1,7 +1,7 @@
 """The page at /workfolio and the first thing it loads."""
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import set_request
 from frappe.website.path_resolver import resolve_path
 
@@ -11,7 +11,7 @@ from workfolio.tests.factories import make_user
 from workfolio.www import workfolio as page
 
 
-class TestPage(IntegrationTestCase):
+class TestPage(FrappeTestCase):
 	def tearDown(self):
 		frappe.local.request = None
 
@@ -41,7 +41,7 @@ class TestPage(IntegrationTestCase):
 		return frappe.local.flags.redirect_location
 
 
-class TestBoot(IntegrationTestCase):
+class TestBoot(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

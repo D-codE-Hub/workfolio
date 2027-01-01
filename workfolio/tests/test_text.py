@@ -1,5 +1,5 @@
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio.tests.factories import make_project, make_task, make_update
 
@@ -11,7 +11,7 @@ SCRIPTS = (
 )
 
 
-class TestFormattedText(IntegrationTestCase):
+class TestFormattedText(FrappeTestCase):
 	"""FC17: no script is stored in a Text Editor field, because prints and the frontend show them as HTML."""
 
 	def test_scripts_are_removed(self):

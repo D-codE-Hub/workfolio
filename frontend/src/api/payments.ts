@@ -1,5 +1,12 @@
 /** Payments together with the names their record does not hold, and the money position beside them. */
-import { listPage, listRecords, readRecord, type Filter, type Page } from "./records";
+import {
+	listPage,
+	listRecords,
+	readRecord,
+	searchFilters,
+	type Filter,
+	type Page,
+} from "./records";
 import type { Payment, ProjectFigures } from "./types";
 import { getDashboard, getProjectFigures } from "./workfolio";
 
@@ -19,10 +26,8 @@ export interface PaymentDetails {
 
 export type Position = Pick<ProjectFigures, "received" | "outstanding" | "credit">;
 
-const SEARCHED = ["name", "project.project_name", "client.client_name", "transaction_reference"];
-
 /** Newest first. */
-export function listPayments(
+export async function listPayments(
 	filters: Filter[],
 	text: string,
 	start: number,
@@ -41,7 +46,10 @@ export function listPayments(
 		],
 		filters,
 		orFilters: text
-			? SEARCHED.map((field): Filter => [field, "like", `%${text}%`])
+			? await searchFilters(text, ["name", "transaction_reference"], {
+				project: "WF Project",
+				client: "WF Client",
+			})
 			: undefined,
 		orderBy: "payment_date desc, creation desc, name desc",
 		start,

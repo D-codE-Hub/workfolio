@@ -1,11 +1,11 @@
 import frappe
 from frappe.desk.search import search_link
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio.tests.factories import make_client
 
 
-class TestWFClient(IntegrationTestCase):
+class TestWFClient(FrappeTestCase):
 	def test_a_name_is_enough(self):
 		"""TM-C1: a client is created with a name only, is Active, and gets a WF-CLI- number."""
 		client = make_client("Asha Traders")

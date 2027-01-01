@@ -3,7 +3,7 @@ import { usePageMeta } from "frappe-ui";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { listProjects } from "../api/projects";
-import type { Filter } from "../api/records";
+import { searchFilters } from "../api/records";
 import type { Project } from "../api/types";
 import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
@@ -35,7 +35,6 @@ const FIELDS = [
 	"expected_end_date",
 	"project_cost",
 ];
-const SEARCHED = ["project_name", "client.client_name"];
 const FILTERS = [{ key: "status", label: __("Status"), options: PROJECT_STATUSES }];
 const COLUMNS: Column[] = [
 	{ key: "project_name", label: __("Project"), width: "2fr" },
@@ -57,14 +56,14 @@ const { rows, total, pageLength, loading, error } = list;
 
 const isDialogOpen = ref(false);
 
-function loadPage(start: number, length: number) {
+async function loadPage(start: number, length: number) {
 	const { status } = filters.value;
 	const text = search.value.trim();
 	return listProjects<Row>({
 		fields: FIELDS,
 		filters: status ? [["status", "=", status]] : undefined,
 		orFilters: text
-			? SEARCHED.map((field): Filter => [field, "like", `%${text}%`])
+			? await searchFilters(text, ["project_name"], { client: "WF Client" })
 			: undefined,
 		// The number settles the order of projects created together, so no page repeats or skips one.
 		orderBy: "creation desc, name desc",

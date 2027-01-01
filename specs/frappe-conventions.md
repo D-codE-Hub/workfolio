@@ -23,8 +23,8 @@ Numbered so reviews and departures can cite them.
   spaces (`WFTask`), and `field_order` lists every field, breaks included.
 - **FC6 Setup.** `setup/install.py` creates the roles if they are missing. Wire it to both `after_install` and
   `after_migrate`, because installing an app does not run `after_migrate`. It never overwrites a site's changes.
-- **FC7 Workspace and sidebar.** Standard files, exported from Desk in developer mode. The sidebar uses v16's
-  `Sidebar` DocType. This version no longer ships `Workspace Sidebar` files to sites.
+- **FC7 Workspace and sidebar.** Standard files, exported from Desk in developer mode. Frappe v15 has no
+  `Sidebar` DocType, so only the workspace is shipped.
 
 ## Code
 
@@ -53,7 +53,7 @@ Numbered so reviews and departures can cite them.
 
 ## Tests
 
-- **FC21** Use `IntegrationTestCase` from `frappe.tests`. DocType tests sit beside the controller, the rest in
+- **FC21** Use `FrappeTestCase` from `frappe.tests.utils`. DocType tests sit beside the controller, the rest in
   `workfolio/tests/`. Each test names its TM id in its docstring.
 - **FC22** Records come from `tests/factories.py`. No test depends on existing site data, changes it, or
   commits. Dashboard tests compare before and after.
@@ -61,4 +61,4 @@ Numbered so reviews and departures can cite them.
 
 ## Style
 
-- **FC24** Ruff settings in `pyproject.toml`: tabs, double quotes, line length 110, Python 3.14.
+- **FC24** Ruff settings in `pyproject.toml`: tabs, double quotes, line length 110, Python 3.11.

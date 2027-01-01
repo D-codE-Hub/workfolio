@@ -3,18 +3,17 @@ from unittest.mock import patch
 import frappe
 from frappe.api.v1 import update_doc
 from frappe.desk.doctype.bulk_update.bulk_update import submit_cancel_or_update_docs
-from frappe.desk.form.linked_with import delete_all_linked_docs, get_linked_docs_to_delete
 from frappe.desk.form.load import getdoc
 from frappe.desk.form.save import savedocs
 from frappe.exceptions import InvalidDates, LinkExistsError, MandatoryError
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, formatdate, getdate, today
 
 from workfolio.api.task import reopen
 from workfolio.tests.factories import make_project, make_task, make_update
 
 
-class TestWFTask(IntegrationTestCase):
+class TestWFTask(FrappeTestCase):
 	def test_needs_a_title_and_an_existing_project(self):
 		"""TM-T1: a task needs a title and an existing project."""
 		task = make_task()
@@ -132,12 +131,12 @@ class TestWFTask(IntegrationTestCase):
 		self.assertEqual([row.name for row in history], [newest, *reversed(middle), oldest])
 		self.assertEqual([row.client_visible for row in history[:2]], [1, 0])
 
-	def test_delete_all_is_refused(self):
-		"""TM-X6: Delete All on a project does not take its tasks with it."""
+	def test_deleting_with_its_project_is_refused(self):
+		"""TM-X6: one request cannot delete a project and its tasks."""
 		task = make_task()
-		linked = get_linked_docs_to_delete("WF Project", task.project)["docs"]
+		task.delete()
 		with self.assertRaisesRegex(LinkExistsError, "one by one"):
-			delete_all_linked_docs(linked, "WF Project", task.project)
+			frappe.delete_doc("WF Project", task.project)
 
 
 def completed_date(task):

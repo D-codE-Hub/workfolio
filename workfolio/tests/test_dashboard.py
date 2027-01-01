@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.desk.desktop import get_desktop_page
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, today
 
 from workfolio.api.dashboard import get_card, get_summary
@@ -25,7 +25,7 @@ from workfolio.tests.factories import (
 LONG_AGO = "1990-01-01"
 
 
-class TestFigures(IntegrationTestCase):
+class TestFigures(FrappeTestCase):
 	def test_projects_and_tasks(self):
 		"""TM-R4, PD-21 and PD-22: On Hold is active, and tasks of a cancelled project are not pending."""
 		before = figures()
@@ -59,7 +59,7 @@ class TestFigures(IntegrationTestCase):
 		)
 
 
-class TestLists(IntegrationTestCase):
+class TestLists(FrappeTestCase):
 	def test_tasks_due_soon(self):
 		"""TM-R4, PD-22: overdue or due within 7 days, pending, and in a project that is not cancelled."""
 		before = get_summary()["due_soon"]["total"]
@@ -93,7 +93,7 @@ class TestLists(IntegrationTestCase):
 		self.assertEqual(recent, names[:0:-1])
 
 
-class TestWorkspace(IntegrationTestCase):
+class TestWorkspace(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

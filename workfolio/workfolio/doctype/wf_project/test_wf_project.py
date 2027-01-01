@@ -1,11 +1,11 @@
 import frappe
 from frappe.exceptions import InvalidDates, LinkExistsError, MandatoryError, NonNegativeError
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio.tests.factories import make_client, make_payment, make_project, make_task
 
 
-class TestWFProject(IntegrationTestCase):
+class TestWFProject(FrappeTestCase):
 	def test_needs_a_name_and_an_existing_client(self):
 		"""TM-P1: a project needs a name and an existing client."""
 		project = make_project()

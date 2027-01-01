@@ -4,14 +4,14 @@ import frappe
 from frappe.client import cancel, insert, submit
 from frappe.desk.form.load import getdoc
 from frappe.desk.form.save import savedocs
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 
 from workfolio.api.project import get_overview
 from workfolio.services.permissions import ROLES
 from workfolio.tests.factories import make_user
 
 
-class TestEndToEnd(IntegrationTestCase):
+class TestEndToEnd(FrappeTestCase):
 	def test_the_acceptance_scenario(self):
 		"""TM-E1: steps 1 to 15, once as each role."""
 		for role in ROLES:

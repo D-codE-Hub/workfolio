@@ -1,13 +1,14 @@
+import os
 import re
 from collections.abc import Iterator
 from pathlib import Path
 
 import frappe
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import get_bench_path
 
 
-class TestInstall(IntegrationTestCase):
+class TestInstall(FrappeTestCase):
 	def test_app_and_module_are_installed(self):
 		"""TM-S1: installs on the chosen site. Migrating twice is checked by hand, see progress.md."""
 		self.assertIn("workfolio", frappe.get_installed_apps())
@@ -37,7 +38,8 @@ class NameScan:
 		self.app = app
 
 	def clashes(self) -> Iterator[str]:
-		for folder, subfolders, files in self.app.walk():
+		for folder, subfolders, files in os.walk(self.app):
+			folder = Path(folder)
 			subfolders[:] = [name for name in subfolders if name not in self.SKIPPED_FOLDERS]
 			if folder.name == "www":
 				yield from (str(folder / name) for name in subfolders + files if name.startswith("workfolio"))

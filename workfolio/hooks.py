@@ -16,7 +16,6 @@ add_to_apps_screen = [
 		"logo": "/assets/workfolio/images/workfolio-logo.svg",
 		"title": "Workfolio",
 		"route": "/workfolio",
-		"desk_route": "/desk/workfolio",
 		"has_permission": "workfolio.services.permissions.has_app_permission",
 	}
 ]

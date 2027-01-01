@@ -29,7 +29,7 @@ def get_charts() -> dict:
 
 def received_by_month(projects: list[str]) -> list[dict]:
 	totals = total_by_month(
-		"WF Payment", "payment_date", {"SUM": "amount"}, {"project": ["in", projects], "docstatus": 1}
+		"WF Payment", "payment_date", "sum(amount)", {"project": ["in", projects], "docstatus": 1}
 	)
 	# A Currency column keeps 9 decimals. Rounding to them removes the error of adding floats.
 	return [{"month": month, "amount": flt(totals[month], 9)} for month in last_months()]
@@ -37,7 +37,7 @@ def received_by_month(projects: list[str]) -> list[dict]:
 
 def completed_by_month(projects: list[str]) -> list[dict]:
 	totals = total_by_month(
-		"WF Task", "completed_date", {"COUNT": "name"}, {"project": ["in", projects], "status": "Completed"}
+		"WF Task", "completed_date", "count(name)", {"project": ["in", projects], "status": "Completed"}
 	)
 	return [{"month": month, "tasks": totals[month]} for month in last_months()]
 
@@ -67,12 +67,12 @@ def most_outstanding(projects: list[dict]) -> list[dict]:
 	return sorted(owing, key=lambda row: row["outstanding"], reverse=True)[:MOST_OUTSTANDING]
 
 
-def total_by_month(doctype: str, date_field: str, total: dict, filters: dict) -> Counter:
+def total_by_month(doctype: str, date_field: str, total: str, filters: dict) -> Counter:
 	"""The total of each month that has one. Grouped by day, which every database does alike."""
 	rows = frappe.get_all(
 		doctype,
 		filters={**filters, date_field: [">=", f"{last_months()[0]}-01"]},
-		fields=[date_field, {**total, "as": "total"}],
+		fields=[date_field, f"{total} as total"],
 		group_by=date_field,
 		order_by=None,
 	)

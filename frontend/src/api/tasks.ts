@@ -1,5 +1,5 @@
 /** Tasks together with their project's name, which the record itself does not hold. */
-import { listPage, readRecord, readTitle, type Filter, type Page } from "./records";
+import { listPage, readRecord, readTitle, searchFilters, type Filter, type Page } from "./records";
 import type { Task } from "./types";
 
 export type TaskListRow = Pick<
@@ -7,10 +7,8 @@ export type TaskListRow = Pick<
 	"name" | "task_title" | "project" | "status" | "priority" | "due_date"
 > & { project_name: string };
 
-const SEARCHED = ["task_title", "project.project_name"];
-
 /** The earliest due date first, and tasks without one last. */
-export function listTasks(
+export async function listTasks(
 	filters: Filter[],
 	text: string,
 	start: number,
@@ -26,11 +24,11 @@ export function listTasks(
 			"priority",
 			"due_date",
 			// The database puts an empty date before every other.
-			{ IFNULL: ["due_date", "'9999-12-31'"], as: "due_order" },
+			"ifnull(due_date, '9999-12-31') as due_order",
 		],
 		filters,
 		orFilters: text
-			? SEARCHED.map((field): Filter => [field, "like", `%${text}%`])
+			? await searchFilters(text, ["task_title"], { project: "WF Project" })
 			: undefined,
 		orderBy: "due_order asc, creation desc, name desc",
 		start,

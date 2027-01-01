@@ -1,7 +1,13 @@
 import frappe
 from frappe import _
 
-from workfolio.services.reports import column, conditions, project_column, record_column
+from workfolio.services.reports import (
+	client_condition,
+	column,
+	conditions,
+	project_column,
+	record_column,
+)
 
 
 def execute(filters: dict) -> tuple[list[dict], list[dict]]:
@@ -23,10 +29,10 @@ def get_columns() -> list[dict]:
 
 def get_rows(filters: dict) -> list[dict]:
 	"""The tasks of one project are together. The date range is on Due Date."""
-	fields = {"client": "project.client", "project": "project", "status": "status", "priority": "priority"}
+	fields = {"project": "project", "status": "status", "priority": "priority"}
 	return frappe.get_list(
 		"WF Task",
-		filters=conditions(filters, fields, "due_date"),
+		filters=[*conditions(filters, fields, "due_date"), *client_condition(filters)],
 		fields=[
 			"project",
 			"project.project_name as project_name",

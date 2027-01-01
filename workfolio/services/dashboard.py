@@ -41,7 +41,7 @@ def get_tasks_due_soon() -> dict:
 	"""The first pending tasks that are overdue or due within 7 days, and how many there are (PD-22)."""
 	filters = [
 		["status", "in", PENDING],
-		["project.status", "!=", "Cancelled"],
+		["project", "not in", get_cancelled_projects()],
 		# Frappe treats an empty date as the earliest one.
 		["due_date", "is", "set"],
 		["due_date", "<=", add_days(today(), DUE_SOON_DAYS)],
@@ -62,10 +62,16 @@ def get_tasks_due_soon() -> dict:
 		limit=LIST_LENGTH,
 	)
 	[count] = frappe.get_list(
-		"WF Task", filters=filters, fields=[{"COUNT": "name", "as": "tasks"}], order_by=None
+		"WF Task", filters=filters, fields=["count(name) as tasks"], order_by=None
 	)
 	tasks = [{**row, "overdue": row.due_date < getdate(today())} for row in rows]
 	return {"total": count.tasks, "tasks": tasks}
+
+
+def get_cancelled_projects() -> list[str]:
+	"""Only ever leaves records out, so it needs no permission check. Frappe v15 cannot filter on a field of a
+	linked record."""
+	return frappe.get_all("WF Project", filters={"status": "Cancelled"}, pluck="name")
 
 
 def get_recent_updates(project: str | None = None) -> list[dict]:

@@ -2,7 +2,7 @@
 
 import frappe
 from frappe.desk.query_report import run
-from frappe.tests import IntegrationTestCase
+from frappe.tests.utils import FrappeTestCase
 from frappe.utils import add_days, getdate, today
 
 from workfolio.services.permissions import ROLES
@@ -79,7 +79,7 @@ COLUMNS = {
 }
 
 
-class ReportTestCase(IntegrationTestCase):
+class ReportTestCase(FrappeTestCase):
 	def assert_filters(self, report: str, field: str, cases: list[tuple[dict, set]], **always):
 		"""Each case is a set of filters, and the records expected in `field`."""
 		for filters, expected in cases:
@@ -88,7 +88,7 @@ class ReportTestCase(IntegrationTestCase):
 				self.assertCountEqual(found, expected)
 
 
-class TestEveryReport(IntegrationTestCase):
+class TestEveryReport(FrappeTestCase):
 	@classmethod
 	def setUpClass(cls):
 		super().setUpClass()

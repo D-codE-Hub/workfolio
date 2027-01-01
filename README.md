@@ -2,10 +2,10 @@
 
 Project, Task, Work Documentation & Payment Management
 
-Workfolio needs **Frappe v16** and nothing else. It can share a site with ERPNext or other apps, but uses
+Workfolio needs **Frappe v15** and nothing else. It can share a site with ERPNext or other apps, but uses
 nothing from them.
 
-Work in the frontend at `/workfolio`, or in Desk at `/desk/workfolio`. Both show the same records.
+Work in the frontend at `/workfolio`, or in Desk at `/app/workfolio`. Both show the same records.
 
 ![The dashboard, with the money figures, payments received by month, and the work figures](docs/screenshots/dashboard.png)
 
@@ -15,8 +15,8 @@ Work in the frontend at `/workfolio`, or in Desk at `/desk/workfolio`. Both show
 
 ### Requirements
 
-- Frappe Framework v16 (`version-16`)
-- Python 3.14 or later
+- Frappe Framework v15 (`version-15`). For v16, use the `develop` branch
+- Python 3.11 or later
 - Node.js 20.19 or later, and yarn, to build the frontend
 
 ### Installation
@@ -26,7 +26,7 @@ already holds data:
 
 ```bash
 cd $PATH_TO_YOUR_BENCH
-bench get-app https://github.com/D-codE-Hub/workfolio.git --branch v2.0.0
+bench get-app https://github.com/D-codE-Hub/workfolio.git --branch version-15
 bench --site $SITE backup --with-files
 bench --site $SITE install-app workfolio
 bench build --app workfolio
@@ -41,8 +41,8 @@ Then give each person a role, in their User record. Only people with one of thes
 
 ### Daily use
 
-The **Workfolio** icon on the apps screen opens the frontend, and *Open in Desk* below it opens Desk. In the frontend, the
-menu at the top left has *Open Desk*. Use either one. Nothing is stored separately.
+The **Workfolio** icon on the apps screen opens the frontend. There, the menu
+at the top left has *Open Desk*. Use either one. Nothing is stored separately.
 
 **Both roles**
 

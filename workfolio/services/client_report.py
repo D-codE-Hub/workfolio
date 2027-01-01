@@ -4,7 +4,7 @@ from collections import defaultdict
 
 import frappe
 
-from workfolio.services.reports import conditions
+from workfolio.services.reports import client_condition, conditions
 from workfolio.services.summary import get_summaries
 
 UPDATE_FIELDS = ["name", "update_date", "update_title", "work_summary"]
@@ -51,9 +51,8 @@ def get_work_report(filters: dict) -> list[dict]:
 		"WF Task Update",
 		filters=[
 			["client_visible", "=", 1],
-			*conditions(
-				filters, {"client": "project.client", "project": "project", "task": "task"}, "update_date"
-			),
+			*conditions(filters, {"project": "project", "task": "task"}, "update_date"),
+			*client_condition(filters),
 		],
 		fields=[
 			*UPDATE_FIELDS,
