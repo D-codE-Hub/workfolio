@@ -44,7 +44,7 @@ export function isOverdue({ status, due_date }: Pick<Task, "status" | "due_date"
 }
 
 /** The user's own date. `toISOString` would give the one in Greenwich. */
-function getToday(): string {
+export function getToday(): string {
 	const now = new Date();
 	const parts = [now.getFullYear(), now.getMonth() + 1, now.getDate()];
 	return parts.map((part) => String(part).padStart(2, "0")).join("-");

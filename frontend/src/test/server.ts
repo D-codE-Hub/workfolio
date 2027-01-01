@@ -33,3 +33,29 @@ export function setCookieUser(user: string | null): void {
 		? `user_id=${encodeURIComponent(user)}`
 		: "user_id=; expires=Thu, 01 Jan 1970 00:00:00 GMT";
 }
+
+/** Answers each upload in turn, and keeps the form that was sent. Uploads do not use `fetch`. */
+export function serveUploads(...answers: { status?: number; body: object }[]): FormData[] {
+	const sent: FormData[] = [];
+	class Upload extends EventTarget {
+		static DONE = 4;
+		upload = new EventTarget();
+		readyState = 0;
+		status = 0;
+		responseText = "";
+		onreadystatechange = () => {};
+		open() {}
+		setRequestHeader() {}
+		async send(form: FormData) {
+			sent.push(form);
+			await Promise.resolve();
+			const answer = answers.shift()!;
+			this.status = answer.status ?? 200;
+			this.responseText = JSON.stringify(answer.body);
+			this.readyState = Upload.DONE;
+			this.onreadystatechange();
+		}
+	}
+	vi.stubGlobal("XMLHttpRequest", Upload);
+	return sent;
+}

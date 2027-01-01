@@ -17,6 +17,8 @@ export const routes: RouteRecordRaw[] = [
 		props: BUILT[screen.route] ? undefined : { screen },
 	})),
 	{ path: "/projects/:name", component: () => import("./pages/Project.vue"), props: true },
+	// `new` in place of the name adds one, for the `task` or `project` in the query.
+	{ path: "/tasks/updates/:name", component: () => import("./pages/Update.vue"), props: true },
 	{ path: "/tasks/:name", component: () => import("./pages/Task.vue"), props: true },
 	{ path: "/clients/:name", component: () => import("./pages/Client.vue"), props: true },
 	{ path: "/:path(.*)*", component: () => import("./pages/NotFound.vue") },

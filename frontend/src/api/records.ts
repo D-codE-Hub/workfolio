@@ -1,6 +1,6 @@
 /** Frappe's standard methods for the five record types (specs/api-contract.md, Standard methods). */
 import { upload } from "frappe-ui";
-import { get, post } from "./request";
+import { get, post, retryAfterSignIn } from "./request";
 import type { Attachment, DocType, LinkOption, Payment, Records } from "./types";
 
 export type Filter = [field: string, operator: string, value: unknown];
@@ -17,11 +17,17 @@ export interface ListQuery {
 	orderBy?: string;
 	start?: number;
 	length?: number;
+	/** For the rows of a table inside a record: the type of that record, whose permissions count. */
+	parent?: DocType;
 }
 
-export function listRecords<Row>(doctype: DocType | "File", query: ListQuery): Promise<Row[]> {
+export function listRecords<Row>(
+	doctype: DocType | "File" | "WF Task Update Step",
+	query: ListQuery
+): Promise<Row[]> {
 	return get<Row[]>("frappe.client.get_list", {
 		doctype,
+		parent: query.parent,
 		fields: query.fields,
 		filters: query.filters,
 		or_filters: query.orFilters,
@@ -80,18 +86,29 @@ export function cancelPayment(name: string): Promise<Payment> {
 	return post("frappe.client.cancel", { doctype: "WF Payment", name });
 }
 
-export function listAttachments(doctype: DocType, name: string): Promise<Attachment[]> {
+/** Of several records at once. Images inside a text are files too, and are left out: they belong to the text. */
+export function listAttachments(doctype: DocType, names: string[]): Promise<Attachment[]> {
 	return listRecords<Attachment>("File", {
-		fields: ["name", "file_name", "file_url", "file_size"],
+		fields: ["name", "file_name", "file_url", "file_size", "attached_to_name"],
 		filters: [
 			["attached_to_doctype", "=", doctype],
-			["attached_to_name", "=", name],
+			["attached_to_name", "in", names],
+			["attached_to_field", "is", "not set"],
 		],
+		orderBy: "creation asc",
 		length: 0,
 	});
 }
 
 /** Always private (FC18). */
 export function attachFile(doctype: DocType, name: string, file: File) {
-	return upload(file, { doctype, docname: name, private: true });
+	return retryAfterSignIn(async () => {
+		try {
+			return await upload(file, { doctype, docname: name, private: true });
+		} catch (error) {
+			// An upload keeps the type inside the answer. Other requests have it on the error.
+			const { response } = error as { response?: { exc_type?: string } };
+			throw Object.assign(error as Error, { exc_type: response?.exc_type });
+		}
+	});
 }

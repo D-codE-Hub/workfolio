@@ -151,7 +151,10 @@ in the [domain model](./domain-model.md).
 | Submit a payment | `frappe.client.submit` with `doc`, the whole record as it was read |
 | Cancel a payment | `frappe.client.cancel` with `doctype` and `name` |
 | Amend a payment | Create a WF Payment with the corrected values and `amended_from`, the cancelled payment's number |
-| List attachments | `frappe.client.get_list` of `File`, filtered by `attached_to_doctype` and `attached_to_name` |
+| List attachments | `frappe.client.get_list` of `File`, filtered by `attached_to_doctype`, `attached_to_name` and `attached_to_field` *is not set*. Without the last one, images inside a text are listed too |
+| Remove a file | `frappe.client.delete` with `doctype` `File`. Needs write access to the record, so a WF User may do it |
+| List steps of several updates | `frappe.client.get_list` of `WF Task Update Step` with `parent` `WF Task Update`, filtered by `parent` and `parenttype`, ordered by `idx` |
+| Change steps | Send the whole list as `steps` in the update. A step sent with its `name` is kept, one without is new, and one left out is deleted. The order sent is the order stored |
 | Attach a file | `POST /api/method/upload_file` with `file`, `doctype`, `docname` and **`is_private=1`** |
 | Run a report | `frappe.desk.query_report.run` with `report_name` and `filters` |
 | Export a report | `frappe.desk.query_report.export_query` |
@@ -163,6 +166,7 @@ in the [domain model](./domain-model.md).
   one gets `TimestampMismatchError`.
 - **Empty dates sort first.** To put them last, `fields` may hold `{"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}`,
   and `order_by` may then name `due_order`.
+- **Files do not change `modified`** of their record, so adding or removing one never makes a later save fail.
 - **Attachments are public unless `is_private=1` is sent.** Always send it (FC18).
 - **The server decides** a payment's client, an update's project and a task's completed date (FC14). A different project
   on an update is refused. The others are replaced.

@@ -89,9 +89,11 @@ function openTab(value: string | number) {
 	router.replace({ query: value === TABS[0].value ? {} : { tab: value } });
 }
 
-/** Updates and payments are made in Desk until their forms are built (PD-34). */
+/** Payments are made in Desk until their form is built (PD-34). */
 function create({ doctype }: Tab) {
 	if (doctype === "WF Task") isTaskDialogOpen.value = true;
+	else if (doctype === "WF Task Update")
+		router.push(`/tasks/updates/new?project=${encodeURIComponent(props.name)}`);
 	else createInDesk(doctype, { project: props.name });
 }
 

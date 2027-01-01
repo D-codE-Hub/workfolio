@@ -5,7 +5,7 @@ from unittest.mock import patch
 
 import frappe
 from frappe.api.v1 import update_doc
-from frappe.client import get_list, set_value
+from frappe.client import delete, get_list, set_value
 from frappe.desk.form.load import run_onload
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
@@ -14,7 +14,7 @@ from frappe.utils import add_days, today
 from workfolio.api import dashboard, project, report, session, task
 from workfolio.services.dashboard import LIST_LENGTH
 from workfolio.services.permissions import ROLES, USER
-from workfolio.tests.factories import make_payment, make_project, make_task, make_update, make_user
+from workfolio.tests.factories import make_file, make_payment, make_project, make_task, make_update, make_user
 
 FIGURES = {
 	"total_tasks",
@@ -218,6 +218,11 @@ class TestProject(IntegrationTestCase):
 class TestOtherResponses(IntegrationTestCase):
 	"""TM-A4"""
 
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.user = make_user(USER)
+
 	def test_dashboard(self):
 		make_update(task=make_task(due_date="1990-01-01").name)
 		summary = dashboard.get_summary()
@@ -262,7 +267,7 @@ class TestOtherResponses(IntegrationTestCase):
 		project = make_project().name
 		due = [None, add_days(today(), 3), today()]
 		undated, later, sooner = (make_task(project=project, due_date=date).name for date in due)
-		with self.set_user(make_user(USER)):
+		with self.set_user(self.user):
 			rows = get_list(
 				"WF Task",
 				fields=["name", {"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}],
@@ -283,6 +288,46 @@ class TestOtherResponses(IntegrationTestCase):
 		# The frontend uses this method for the same thing.
 		with self.assertRaises(frappe.TimestampMismatchError):
 			set_value("WF Task", doc.name, stale)
+
+	def test_an_update_with_its_steps_and_files(self):
+		"""TM-U4, TM-F7: what the update form of the frontend does, with standard methods, as a WF User."""
+		doc = make_update(steps=[{"description": "One", "remarks": "Note"}, {"description": "Two"}])
+		one, two = doc.steps
+		with self.set_user(self.user):
+			file = make_file(doc.name)
+			delete("File", make_file(doc.name, "wf-other.txt").name)
+			# Files do not count as a change of the update, or the save below would be refused.
+			steps = [
+				{"description": "New"},
+				{"name": two.name, "description": "Two"},
+				{"name": one.name, "description": "One", "remarks": "Note"},
+			]
+			set_value(
+				"WF Task Update",
+				doc.name,
+				{"steps": steps, "client_visible": 0, "modified": str(doc.modified)},
+			)
+			rows = get_list(
+				"WF Task Update Step",
+				parent="WF Task Update",
+				fields=["name", "parent", "description", "remarks"],
+				filters=[["parent", "in", [doc.name]], ["parenttype", "=", "WF Task Update"]],
+				order_by="idx asc",
+				limit_page_length=0,
+			)
+			files = get_list(
+				"File",
+				fields=["name", "attached_to_name"],
+				filters=[
+					["attached_to_doctype", "=", "WF Task Update"],
+					["attached_to_name", "in", [doc.name]],
+					["attached_to_field", "is", "not set"],
+				],
+			)
+		self.assertEqual([row.description for row in rows], ["New", "Two", "One"])
+		self.assertEqual([row.name for row in rows[1:]], [two.name, one.name])
+		self.assertEqual(rows[2].remarks, "Note")
+		self.assertEqual([row.name for row in files], [file.name])
 
 
 def error_of(function, name: str) -> tuple[type, str]:

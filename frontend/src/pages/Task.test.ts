@@ -26,6 +26,8 @@ const UPDATE = {
 	update_title: "Task reopened",
 	client_visible: 0,
 	update_date: "2027-01-03",
+	work_summary: "<p>Reason: Logo changed</p>",
+	technical_notes: null,
 };
 
 beforeEach(() => {
@@ -92,6 +94,8 @@ it("reopens with a reason, then shows the update the server added (TM-T4)", asyn
 			TASK,
 			[UPDATE],
 			PROJECT,
+			[],
+			[],
 		].map(answer)
 	);
 	const page = await open();

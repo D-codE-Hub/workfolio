@@ -1,15 +1,9 @@
 <script setup lang="ts">
 /** Every form in a dialog. The server's message shows under the fields, as it was written (TM-F3). Closing with
  * unsaved changes asks first. The slot `aside` is for other actions on the record. */
-import {
-	Button,
-	Dialog,
-	dialog,
-	ErrorMessage,
-	LoadingIndicator,
-	type DialogSize,
-} from "frappe-ui";
+import { Button, Dialog, ErrorMessage, LoadingIndicator, type DialogSize } from "frappe-ui";
 import { useId } from "vue";
+import { askToDiscard } from "../composables/useLeaveGuard";
 import { __ } from "../translate";
 import ErrorState from "./ErrorState.vue";
 
@@ -38,15 +32,7 @@ function close() {
 		open.value = false;
 		return;
 	}
-	dialog.confirm({
-		title: __("Discard changes?"),
-		message: __("What you typed has not been saved."),
-		confirmLabel: __("Discard"),
-		cancelLabel: __("Keep editing"),
-		onConfirm: () => {
-			open.value = false;
-		},
-	});
+	askToDiscard(() => (open.value = false));
 }
 </script>
 

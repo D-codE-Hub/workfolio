@@ -1,18 +1,19 @@
 <script setup lang="ts">
 /** Every update on the tasks of one project, newest first. Internal ones too, because this is for the team. */
 import { Badge } from "frappe-ui";
+import { useRouter } from "vue-router";
 import { listRecords } from "../api/records";
 import type { UpdateRow } from "../api/types";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import { useRecordList } from "../composables/useRecordList";
-import { openInDesk } from "../desk";
 import { __ } from "../translate";
 
 type Row = Omit<UpdateRow, "project" | "project_name">;
 
 const props = defineProps<{ project: string }>();
+const router = useRouter();
 
 const COLUMNS: Column[] = [
 	{ key: "update_title", label: __("Update"), width: "3fr" },
@@ -48,7 +49,7 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 		:loading="loading"
 		:error="error"
 		:has-more="hasMore"
-		@open="openInDesk('WF Task Update', $event.name)"
+		@open="router.push(`/tasks/updates/${encodeURIComponent($event.name)}`)"
 		@load-more="loadMore"
 		@retry="reload"
 	>

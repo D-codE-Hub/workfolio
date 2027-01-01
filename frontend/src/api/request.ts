@@ -15,13 +15,17 @@ export function post<Result>(url: string, params: Params = {}): Promise<Result> 
 	return send<Result>({ url, method: "POST", params });
 }
 
+export function send<Result>(options: Request): Promise<Result> {
+	return retryAfterSignIn(() => sendOnce<Result>(options));
+}
+
 /** An expired session is refused before anything is saved, so sending the same request again is safe. */
-export async function send<Result>(options: Request): Promise<Result> {
+export async function retryAfterSignIn<Result>(request: () => Promise<Result>): Promise<Result> {
 	try {
-		return await sendOnce(options);
+		return await request();
 	} catch (error) {
 		if (!(await renewSession(error as FrappeResourceError))) throw error;
-		return sendOnce(options);
+		return request();
 	}
 }
 

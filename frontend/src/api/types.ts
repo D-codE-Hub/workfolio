@@ -66,6 +66,13 @@ export interface Task extends BaseRecord {
 	remarks: string | null;
 }
 
+export interface Step {
+	/** A new step has none yet. */
+	name?: string;
+	description: string;
+	remarks: string | null;
+}
+
 export interface TaskUpdate extends BaseRecord {
 	task: string;
 	project: string;
@@ -73,7 +80,7 @@ export interface TaskUpdate extends BaseRecord {
 	update_title: string;
 	client_visible: 0 | 1;
 	work_summary: string;
-	steps: { description: string; remarks: string | null }[];
+	steps: Step[];
 	technical_notes: string | null;
 }
 
@@ -162,6 +169,8 @@ export interface Attachment {
 	file_name: string;
 	file_url: string;
 	file_size: number;
+	/** The record it belongs to. */
+	attached_to_name: string;
 }
 
 export interface LinkOption {

@@ -1,62 +1,40 @@
 <script setup lang="ts">
-/** The updates of one task, newest first. Slice 8.4 replaces this list with the full timeline (PD-36). */
-import { Badge } from "frappe-ui";
-import { listRecords } from "../api/records";
-import type { TaskUpdate } from "../api/types";
-import DateText from "../components/DateText.vue";
+/** The updates of one task as a timeline, newest first, each with its whole content (PD-36). */
+import { Button, LoadingIndicator } from "frappe-ui";
+import { listTimeline } from "../api/updates";
 import EmptyState from "../components/EmptyState.vue";
-import RecordList, { type Column } from "../components/RecordList.vue";
+import ErrorState from "../components/ErrorState.vue";
 import { useRecordList } from "../composables/useRecordList";
-import { openInDesk } from "../desk";
 import { __ } from "../translate";
-
-type Row = Pick<TaskUpdate, "name" | "update_title" | "client_visible" | "update_date">;
+import TimelineEntry from "./TimelineEntry.vue";
 
 const props = defineProps<{ task: string }>();
 
-const COLUMNS: Column[] = [
-	{ key: "update_title", label: __("Update"), width: "1fr" },
-	{ key: "client_visible", label: __("Visible to"), width: "5rem" },
-	{ key: "update_date", label: __("Date"), width: "6rem", align: "right" },
-];
-
 const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
-	(start, length) =>
-		listRecords<Row>("WF Task Update", {
-			fields: ["name", "update_title", "client_visible", "update_date"],
-			filters: [["task", "=", props.task]],
-			orderBy: "update_date desc, creation desc, name desc",
-			start,
-			length,
-		}),
+	(start, length) => listTimeline(props.task, start, length),
 	() => props.task
 );
 defineExpose({ reload });
 </script>
 
 <template>
-	<RecordList
-		:columns="COLUMNS"
-		:rows="rows"
-		:loading="loading"
-		:error="error"
-		:has-more="hasMore"
-		@open="openInDesk('WF Task Update', $event.name)"
-		@load-more="loadMore"
-		@retry="reload"
-	>
-		<template #cell-update_title="{ row }">
-			<span class="truncate text-base-medium text-ink-gray-8">{{ row.update_title }}</span>
-		</template>
-		<template #cell-client_visible="{ row }">
-			<Badge
-				:theme="row.client_visible ? 'green' : 'gray'"
-				:label="row.client_visible ? __('Client') : __('Team only')"
-			/>
-		</template>
-		<template #cell-update_date="{ row }"><DateText :date="row.update_date" /></template>
-		<template #empty>
-			<EmptyState icon="lucide-file-text" :title="__('No updates yet')" />
-		</template>
-	</RecordList>
+	<div :aria-busy="loading">
+		<ol v-if="rows.length">
+			<TimelineEntry v-for="update in rows" :key="update.name" :update="update" />
+		</ol>
+		<div v-else-if="loading" class="flex justify-center py-16">
+			<LoadingIndicator class="size-5 text-ink-gray-5" />
+		</div>
+
+		<ErrorState v-if="error" :error="error" @retry="reload" />
+		<EmptyState
+			v-else-if="!rows.length && !loading"
+			icon="lucide-file-text"
+			:title="__('No updates yet')"
+			:message="__('Record the work done on this task with New update.')"
+		/>
+		<div v-else-if="hasMore" class="flex justify-center py-4">
+			<Button :label="__('Load more')" :loading="loading" @click="loadMore" />
+		</div>
+	</div>
 </template>

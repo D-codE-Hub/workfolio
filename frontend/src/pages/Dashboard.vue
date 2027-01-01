@@ -11,7 +11,6 @@ import ErrorState from "../components/ErrorState.vue";
 import FigureGroup, { type Figure } from "../components/FigureGroup.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import { useLoad } from "../composables/useLoad";
-import { openInDesk } from "../desk";
 import { formatMoney } from "../format";
 import { __ } from "../translate";
 
@@ -111,7 +110,7 @@ function getFigures(names: [FigureName, string][], format: (value: number) => st
 					:loading="loading"
 					:error="null"
 					:has-more="false"
-					@open="openInDesk('WF Task Update', $event.name)"
+					@open="router.push(`/tasks/updates/${encodeURIComponent($event.name)}`)"
 				>
 					<template #cell-update_title="{ row }">
 						<span class="truncate text-base-medium text-ink-gray-8">{{

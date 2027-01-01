@@ -23,3 +23,9 @@ export function formatMoney(amount: number): string {
 	const style = currency ? { style: "currency" as const, currency } : { minimumFractionDigits: 2 };
 	return new Intl.NumberFormat(LOCALES[number_format ?? ""] ?? "en-US", style).format(amount);
 }
+
+export function formatSize(bytes: number): string {
+	if (bytes < 1024) return `${bytes} B`;
+	const isSmall = bytes < 1024 * 1024;
+	return isSmall ? `${Math.round(bytes / 1024)} KB` : `${(bytes / 1024 / 1024).toFixed(1)} MB`;
+}

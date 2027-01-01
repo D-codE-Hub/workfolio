@@ -8,7 +8,7 @@ import DateText from "../components/DateText.vue";
 import DueDate from "../components/DueDate.vue";
 import ErrorState from "../components/ErrorState.vue";
 import { useLoad } from "../composables/useLoad";
-import { createInDesk } from "../desk";
+import { getTaskReportUrl } from "../desk";
 import { can } from "../session";
 import { isOverdue } from "../status";
 import { __ } from "../translate";
@@ -55,13 +55,20 @@ usePageMeta(() => ({ title: title.value }));
 				{ label: title, route: `/tasks/${encodeURIComponent(name)}` },
 			]"
 		/>
-		<Button
-			v-if="task && can('write', 'WF Task')"
-			class="shrink-0"
-			:label="__('Edit')"
-			icon-left="lucide-pencil"
-			@click="isDialogOpen = true"
-		/>
+		<div v-if="task" class="flex shrink-0 gap-2">
+			<Button
+				:label="__('Client report')"
+				icon-left="lucide-file-text"
+				:tooltip="__('Opens the PDF. It holds client-visible updates only.')"
+				:href="getTaskReportUrl(name)"
+			/>
+			<Button
+				v-if="can('write', 'WF Task')"
+				:label="__('Edit')"
+				icon-left="lucide-pencil"
+				@click="isDialogOpen = true"
+			/>
+		</div>
 	</PageHeader>
 
 	<ErrorState v-if="error" :error="error" @retry="reload" />
@@ -76,9 +83,7 @@ usePageMeta(() => ({ title: title.value }));
 					v-if="can('create', 'WF Task Update')"
 					icon-left="lucide-plus"
 					:label="__('New update')"
-					@click="
-						createInDesk('WF Task Update', { task: name, project: task.project })
-					"
+					:route="`/tasks/updates/new?task=${encodeURIComponent(name)}`"
 				/>
 			</div>
 			<TaskUpdates ref="updates" :task="name" />
