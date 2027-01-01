@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
-import { computed, ref } from "vue";
+import { ref } from "vue";
+import { useRouter } from "vue-router";
 import { listRecords, type Filter } from "../api/records";
 import type { Client } from "../api/types";
 import DateText from "../components/DateText.vue";
@@ -8,6 +9,7 @@ import EmptyState from "../components/EmptyState.vue";
 import ListFilters from "../components/ListFilters.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
+import { useListQuery } from "../composables/useListQuery";
 import { useRecordList } from "../composables/useRecordList";
 import { can } from "../session";
 import { __ } from "../translate";
@@ -32,15 +34,13 @@ const COLUMNS: Column[] = [
 
 usePageMeta(() => ({ title: __("Clients") }));
 
-const search = ref("");
-const filters = ref({ status: "" });
-const isFiltered = computed(() => Boolean(search.value || filters.value.status));
+const router = useRouter();
+const { search, filters, isFiltered } = useListQuery(["status"]);
 
 const list = useRecordList<Row>(loadPage, () => [search.value, filters.value]);
 const { rows, loading, error, hasMore } = list;
 
 const isDialogOpen = ref(false);
-const openedClient = ref<string | null>(null);
 
 function loadPage(start: number, length: number) {
 	const { status } = filters.value;
@@ -57,11 +57,6 @@ function loadPage(start: number, length: number) {
 		length,
 	});
 }
-
-function openClient(name: string | null) {
-	openedClient.value = name;
-	isDialogOpen.value = true;
-}
 </script>
 
 <template>
@@ -72,7 +67,7 @@ function openClient(name: string | null) {
 			variant="solid"
 			icon-left="lucide-plus"
 			:label="__('New client')"
-			@click="openClient(null)"
+			@click="isDialogOpen = true"
 		/>
 	</PageHeader>
 
@@ -89,7 +84,7 @@ function openClient(name: string | null) {
 			:loading="loading"
 			:error="error"
 			:has-more="hasMore"
-			@open="openClient($event.name)"
+			@open="router.push(`/clients/${encodeURIComponent($event.name)}`)"
 			@load-more="list.loadMore"
 			@retry="list.reload"
 		>
@@ -117,5 +112,5 @@ function openClient(name: string | null) {
 		</RecordList>
 	</div>
 
-	<ClientDialog v-model:open="isDialogOpen" :name="openedClient" @saved="list.reload" />
+	<ClientDialog v-model:open="isDialogOpen" :name="null" @saved="list.reload" />
 </template>

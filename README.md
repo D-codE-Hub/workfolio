@@ -55,8 +55,8 @@ Open **Workfolio** in Desk. The overview shows the figures, and shortcuts to the
 
 ### The new frontend
 
-`/workfolio` on your site opens the new frontend, for the same people. It is being built: clients work there, and every
-other screen links to Desk. Nothing is stored separately, so both always show the same records.
+`/workfolio` on your site opens the new frontend, for the same people. It is being built: the dashboard and
+clients work there, and everything else opens in Desk. Nothing is stored separately, so both always show the same records.
 
 ### Backup
 

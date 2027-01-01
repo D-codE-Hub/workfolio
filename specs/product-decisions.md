@@ -72,3 +72,11 @@ one is confirmed or altered.
 | PD-30 | How is the project page laid out? | Tabs for tasks, updates and payments, and a side panel that always shows the details, progress and money | Medium | Confirmed 2027-01-01 |
 | PD-31 | How are records created and edited? | In a dialog over the list. The update form gets a page of its own | Medium | Confirmed 2027-01-01 |
 | PD-32 | What does the Workfolio icon on the apps screen open? | Desk, until 2.0.0. The frontend is opened at `/workfolio` | Low | Confirmed 2027-01-01 |
+
+## Before Phase 7
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-33 | What does a client in the list open? | A page with the client's projects and a side panel of contact details. *Edit* opens the dialog of PD-31 | Low | Confirmed 2027-01-01 |
+| PD-34 | What do rows and buttons do whose frontend screen is not built yet? | Open Desk in a new tab, until Phases 7B to 9 replace each link | Low | Confirmed 2027-01-01 |
+| PD-35 | What do the tabs of the project page list? | Every record of the project, in pages, and not only the latest 10 | Low | Confirmed 2027-01-01 |

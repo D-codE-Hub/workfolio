@@ -11,7 +11,7 @@ import { __ } from "../translate";
 
 const props = defineProps<{ name: string | null }>();
 const open = defineModel<boolean>("open", { required: true });
-const emit = defineEmits<{ saved: [] }>();
+const emit = defineEmits<{ saved: []; deleted: [] }>();
 
 const STATUSES: ClientStatus[] = ["Active", "Inactive"];
 
@@ -62,7 +62,9 @@ async function save() {
 			  })
 			: createRecord("WF Client", { ...values })
 	);
-	if (isSaved) finish(client.value ? __("Client saved") : __("Client added"));
+	if (!isSaved) return;
+	close(client.value ? __("Client saved") : __("Client added"));
+	emit("saved");
 }
 
 function askToDelete() {
@@ -72,15 +74,15 @@ function askToDelete() {
 		message: __("This cannot be undone. A client with projects cannot be deleted."),
 		onConfirm: async () => {
 			await deleteRecord("WF Client", name);
-			finish(__("Client deleted"));
+			close(__("Client deleted"));
+			emit("deleted");
 		},
 	});
 }
 
-function finish(message: string) {
+function close(message: string) {
 	open.value = false;
 	toast.success(message);
-	emit("saved");
 }
 </script>
 
