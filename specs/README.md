@@ -98,7 +98,7 @@ Phase numbers match the requirement document's Stages 0–10. Size is relative e
 
 ### Section 2 — Frontend
 
-An outline until the Desk gate passes. Phase 6 confirms it against what daily use in Desk has shown.
+Phases 7 to 10 are outlines. Phase 6 confirmed their order and the list of screens (PD-29).
 
 | # | Phase | Delivers | Size | Milestone |
 |---|---|---|---|---|

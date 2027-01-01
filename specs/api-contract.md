@@ -23,7 +23,8 @@ write access to the task. None of them allows guests.
 
 | HTTP status | `exc_type` | When |
 |---|---|---|
-| 401 | `SessionExpired` | The session has ended |
+| 401 | `SessionExpired` | The session has ended. Standard methods may answer 403 instead, and the `user_id` cookie is then gone |
+| 400 | `CSRFTokenError` | The token is of an earlier session. Read `get_boot` again |
 | 403 | `PermissionError` | A guest, a user without a WF role, or an action the role may not do |
 | 404 | `DoesNotExistError` | A custom function got a name that does not exist, or that the user may not read. The error is the same for both |
 | 417 | `ValidationError` and the types based on it, such as `MandatoryError`, `LinkExistsError` and `InvalidDates` | A rule was broken. The message names the field and what to do |
@@ -35,6 +36,17 @@ contain simple HTML. A **successful** response can carry one too, such as the wa
 transaction reference (PD-28). Show both.
 
 ## Custom functions
+
+### `workfolio.api.session.get_boot`
+
+GET only, no arguments. The frontend's first call, and its first one after the user signs in again.
+
+| Field | Content |
+|---|---|
+| `user` | `name`, `full_name`, `image` |
+| `permissions` | For each of the five record types: `read`, `create`, `write`, `delete`, `submit`, `cancel`, `amend`, each true or false. They decide which buttons show. The server checks every action again |
+| `currency`, `number_format`, `date_format` | From the site's settings, so amounts and dates look as in Desk |
+| `csrf_token` | For the header every POST needs |
 
 ### `workfolio.api.dashboard.get_summary`
 
@@ -129,22 +141,24 @@ in the [domain model](./domain-model.md).
 
 | To | Call |
 |---|---|
-| List | `GET /api/resource/<DocType>` with `fields`, `filters`, `order_by`, `limit_start` and `limit_page_length` (20 if not sent). A linked title is a field too: `"client.client_name as client_name"` |
+| List | `frappe.client.get_list` with `doctype`, `fields`, `filters`, `or_filters`, `order_by`, `limit_start` and `limit_page_length` (20 if not sent). A linked title is a field too: `"client.client_name as client_name"` |
 | Count | `frappe.client.get_count` with `doctype` and `filters` |
 | Search for a link | `frappe.desk.search.search_link` with `doctype`, `txt` and `filters`. Offer active clients only: `{"status": "Active"}` |
-| Read | `GET /api/resource/<DocType>/<name>` |
-| Create | `POST /api/resource/<DocType>` |
-| Update | `PUT /api/resource/<DocType>/<name>` with the changed fields **and the `modified` value that was read** |
-| Delete | `DELETE /api/resource/<DocType>/<name>`. WF Manager only |
+| Read | `frappe.client.get` with `doctype` and `name` |
+| Create | `frappe.client.insert` with `doc`, the values and the `doctype` |
+| Update | `frappe.client.set_value` with `doctype`, `name` and `fieldname`, an object of the changed fields **and the `modified` value that was read** |
+| Delete | `frappe.client.delete` with `doctype` and `name`. WF Manager only |
 | Submit a payment | `frappe.client.submit` with `doc`, the whole record as it was read |
 | Cancel a payment | `frappe.client.cancel` with `doctype` and `name` |
 | Amend a payment | Create a WF Payment with the corrected values and `amended_from`, the cancelled payment's number |
-| List attachments | `GET /api/resource/File`, filtered by `attached_to_doctype` and `attached_to_name` |
+| List attachments | `frappe.client.get_list` of `File`, filtered by `attached_to_doctype` and `attached_to_name` |
 | Attach a file | `POST /api/method/upload_file` with `file`, `doctype`, `docname` and **`is_private=1`** |
 | Run a report | `frappe.desk.query_report.run` with `report_name` and `filters` |
 | Export a report | `frappe.desk.query_report.export_query` |
 | Client PDF | `GET /api/method/frappe.utils.print_format.download_pdf` with `doctype`, `name` and `format`: `WF Task Completion` or `WF Project Progress` |
 
+- **`/api/resource` works too**, with the same rules. The frontend does not use it, because it answers in `data` and
+  frappe-ui reads `message`.
 - **Two people editing.** Without `modified` in the update, the last save wins without a warning. With it, the second
   one gets `TimestampMismatchError`.
 - **Attachments are public unless `is_private=1` is sent.** Always send it (FC18).

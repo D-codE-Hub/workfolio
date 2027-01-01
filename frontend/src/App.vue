@@ -1,0 +1,22 @@
+<script setup lang="ts">
+import { DesktopShell, FrappeUIProvider } from "frappe-ui";
+import { isSignInNeeded } from "./api/signIn";
+import AppSidebar from "./components/AppSidebar.vue";
+import SignInDialog from "./components/SignInDialog.vue";
+import NoAccess from "./pages/NoAccess.vue";
+import { session } from "./session";
+</script>
+
+<template>
+	<FrappeUIProvider>
+		<div class="h-screen bg-surface-base text-ink-gray-8">
+			<DesktopShell v-if="session.boot">
+				<template #sidebar><AppSidebar /></template>
+				<RouterView />
+			</DesktopShell>
+			<NoAccess v-else />
+			<!-- Mounted only when needed: a dialog opens over those mounted before it, such as an open form. -->
+			<SignInDialog v-if="isSignInNeeded" />
+		</div>
+	</FrappeUIProvider>
+</template>

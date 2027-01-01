@@ -20,6 +20,9 @@ add_to_apps_screen = [
 	}
 ]
 
+# The frontend handles every address below /workfolio itself.
+website_route_rules = [{"from_route": "/workfolio/<path:app_path>", "to_route": "workfolio"}]
+
 # The dock, the rail down the left of the desk, is a document rather than a hook. Author it in
 # Manage Dock on a developer-mode site and press Export to App, and it is written to
 # `workfolio/dock/workfolio/workfolio.json` for git to carry. An app that ships none has no

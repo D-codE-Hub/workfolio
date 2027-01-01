@@ -103,3 +103,9 @@ jobs:
           bench --site test_site run-tests --app workfolio
         env:
           TYPE: server
+
+      - name: Check the frontend
+        working-directory: /home/runner/frappe-bench/apps/workfolio/frontend
+        run: |
+          yarn type-check
+          yarn test

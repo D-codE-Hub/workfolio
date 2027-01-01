@@ -1,8 +1,8 @@
 # Phase 6 — Frontend foundation
 
-> **Size:** M · **Depends on:** Desk gate · **Decisions:** screen list (6.1)
+> **Size:** M · **Depends on:** Desk gate · **Decisions:** PD-29 to PD-32
 
-Outline. Slice 6.1 confirms or reorders Phases 7–9.
+Slice 6.1 confirmed the order of Phases 7–9.
 
 ## Goal
 
@@ -24,6 +24,19 @@ A signed-in user opens `/workfolio` and sees an app shell reading real, permitte
 
 - Wireframes for requirement §8.3, adjusted by the list kept since 1.0.0. Agree on the daily path first: open a
   project, update a task, add an update.
+
+The project page (PD-30), which holds most of that path:
+
+```text
+Projects / Website            [Edit] [+ Task]
+---------------------------------------------
+Tasks  Updates  Payments     | Acme Ltd
+                             | In Progress
+[ ] Login page   High  3 Jan | Progress   60%
+[ ] API fix      Med   5 Jan | Cost   100,000
+[x] Home page    Low         | Recvd   55,000
+                             | Due     45,000
+```
 
 ### 6.2 — Toolchain
 

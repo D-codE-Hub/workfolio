@@ -63,3 +63,12 @@ one is confirmed or altered.
 | PD-22 | What is a "pending" task, and "due soon"? | Pending: To Do, In Progress or On Hold, in a project that is not cancelled. Due soon: a pending task that is overdue or due within 7 days | Low | Confirmed 2027-01-01 |
 | PD-23 | What does the Project Summary date range filter? | Start Date. Projects without one are left out while the filter is set | Low | Confirmed 2027-01-01 |
 | PD-24 | Does the client-facing project report show money? | No. Cost and payments are shared separately | Low | Confirmed 2027-01-01 |
+
+## Before Phase 6
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-29 | Which screens does the frontend have? | Six in the sidebar: Dashboard, Projects, Tasks, Clients, Payments, Reports. Updates are inside their task | Medium | Confirmed 2027-01-01 |
+| PD-30 | How is the project page laid out? | Tabs for tasks, updates and payments, and a side panel that always shows the details, progress and money | Medium | Confirmed 2027-01-01 |
+| PD-31 | How are records created and edited? | In a dialog over the list. The update form gets a page of its own | Medium | Confirmed 2027-01-01 |
+| PD-32 | What does the Workfolio icon on the apps screen open? | Desk, until 2.0.0. The frontend is opened at `/workfolio` | Low | Confirmed 2027-01-01 |

@@ -1,0 +1,22 @@
+import { beforeEach, expect, it } from "vitest";
+import { formatDate, formatMoney } from "./format";
+import { setBoot } from "./session";
+import { makeBoot } from "./test/boot";
+
+beforeEach(() => setBoot(makeBoot()));
+
+it("writes dates in the site's format", () => {
+	expect(formatDate("2027-01-31")).toBe("31-01-2027");
+	expect(formatDate("2027-01-31 10:20:30.123456")).toBe("31-01-2027");
+	expect(formatDate(null)).toBe("—");
+	setBoot(makeBoot("user", { date_format: "mm/dd/yyyy" }));
+	expect(formatDate("2027-01-31")).toBe("01/31/2027");
+});
+
+it("writes money in the site's currency and grouping", () => {
+	expect(formatMoney(1234567.5)).toBe("₹12,34,567.50");
+	setBoot(makeBoot("user", { currency: "USD", number_format: "#,###.##" }));
+	expect(formatMoney(1234567.5)).toBe("$1,234,567.50");
+	setBoot(makeBoot("user", { currency: null, number_format: "#,###.##" }));
+	expect(formatMoney(5)).toBe("5.00");
+});

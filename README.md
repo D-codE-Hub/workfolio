@@ -53,6 +53,11 @@ Open **Workfolio** in Desk. The overview shows the figures, and shortcuts to the
 - Deletes mistakes, starting with the linked records: updates, then tasks, then the project, then the client.
 - Submitted and cancelled payments cannot be deleted, and neither can their project.
 
+### The new frontend
+
+`/workfolio` on your site opens the new frontend, for the same people. It is being built: clients work there, and every
+other screen links to Desk. Nothing is stored separately, so both always show the same records.
+
 ### Backup
 
 ```bash
@@ -75,6 +80,18 @@ bench restart        # on a production server
 ```
 
 A migrate updates Workfolio's own screens, reports and print formats, and keeps your records and roles.
+
+### Frontend development
+
+The frontend is in `frontend/`: Vue 3, TypeScript and [frappe-ui](https://ui.frappe.io), built with Vite.
+
+```bash
+cd apps/workfolio
+yarn install                       # once
+yarn dev                           # http://$SITE:8080/workfolio, or the port it prints. Needs `bench start`
+bench build --app workfolio        # writes the page that the site serves
+cd frontend && yarn type-check && yarn test
+```
 
 ### Tests
 

@@ -3,7 +3,7 @@
 import frappe
 from frappe import _
 
-RECORDS = ("WF Client", "WF Project", "WF Task", "WF Task Update", "WF Payment")
+from workfolio.services.permissions import RECORDS
 
 
 def check_access() -> None:

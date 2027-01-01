@@ -5,12 +5,13 @@ from unittest.mock import patch
 
 import frappe
 from frappe.api.v1 import update_doc
+from frappe.client import set_value
 from frappe.desk.form.load import run_onload
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 from frappe.utils import today
 
-from workfolio.api import dashboard, project, report, task
+from workfolio.api import dashboard, project, report, session, task
 from workfolio.services.dashboard import LIST_LENGTH
 from workfolio.services.permissions import ROLES, USER
 from workfolio.tests.factories import make_payment, make_project, make_task, make_update, make_user
@@ -50,6 +51,7 @@ class TestAccess(IntegrationTestCase):
 			project.get_summaries: {"projects": [cls.task.project]},
 			task.reopen: {"task": cls.task.name, "reason": "Again"},
 			report.get_task_report: {"task": cls.task.name},
+			session.get_boot: {},
 		}
 
 	def test_every_function_is_covered(self):
@@ -264,6 +266,9 @@ class TestOtherResponses(IntegrationTestCase):
 			self.assertRaises(frappe.TimestampMismatchError),
 		):
 			update_doc("WF Task", doc.name)
+		# The frontend uses this method for the same thing.
+		with self.assertRaises(frappe.TimestampMismatchError):
+			set_value("WF Task", doc.name, stale)
 
 
 def error_of(function, name: str) -> tuple[type, str]:

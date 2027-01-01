@@ -3,6 +3,7 @@ import frappe
 MANAGER = "WF Manager"
 USER = "WF User"
 ROLES = (MANAGER, USER)
+RECORDS = ("WF Client", "WF Project", "WF Task", "WF Task Update", "WF Payment")
 
 
 def has_app_permission() -> bool:

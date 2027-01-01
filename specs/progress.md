@@ -21,7 +21,7 @@ Starts when the Desk gate has passed.
 
 | Phase | Sections built | Status | Tests | Date | Notes |
 |---|---|---|---|---|---|
-| 6 Frontend foundation | ☐6A ☐6B | Not started | – | – | |
+| 6 Frontend foundation | ☑6A ☑6B | Done (CI) | 138 + 22 | 2027-01-01 | 138 on the server, 22 in the frontend. **(B)** In Chromium as WF User and WF Manager: the client list with search, filter, create and edit, a refused save, an expired session, and deleting as the manager only. TM-F9: at 1440 and 768 pixels, and a row opened with the keyboard. Paging, no connection and no access were shown with stubbed answers |
 | 7 Dashboard, clients, projects | ☐7A ☐7B | Not started | – | – | |
 | 8 Tasks and documentation | ☐8A ☐8B | Not started | – | – | |
 | 9 Payments and reports | ☐9A ☐9B | Not started | – | – | |
@@ -84,3 +84,11 @@ Numbered by slice, for example "3.1: …".
 - **5.6:** *Duplicate* on an update copied the client-visible tick, against PD-11. It no longer does.
 - **5.6:** `security-review` reads a diff, and there was none, so its criteria were applied to the whole app instead.
 - **5.8:** The version is 1.0.0, tagged `v1.0.0` after the owner's approval.
+- **6.2:** frappe-ui is pinned at 1.3.0. `@vue/test-utils` stays on 2.4, because 2.6 needs a newer Node than bench has,
+  and yarn then refuses to install anything.
+- **6.3:** The frontend calls `frappe.client.*` and not `/api/resource`, because frappe-ui reads only `message`. The contract
+  says so. `get_boot` is a new function in it.
+- **6.3:** After a session expires, the user signs in on another tab and the refused request is sent again. A password box on
+  the page would not work with two-factor or social login.
+- **6.4:** The client form was needed to prove the dialog, so creating, editing and deleting clients (part of 7.2) already
+  work. Screens of later phases say that they are not built and link to Desk.
