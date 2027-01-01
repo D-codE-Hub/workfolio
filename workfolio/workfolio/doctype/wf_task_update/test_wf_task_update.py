@@ -77,7 +77,10 @@ class TestWFTaskUpdate(IntegrationTestCase):
 		"""TM-U10: a new update is not client-visible until it is ticked."""
 		self.assertEqual(frappe.new_doc("WF Task Update").client_visible, 0)
 		self.assertEqual(make_update().client_visible, 0)
-		self.assertEqual(make_update(client_visible=1).client_visible, 1)
+		visible = make_update(client_visible=1)
+		self.assertEqual(visible.client_visible, 1)
+		# Desk's Duplicate starts hidden too.
+		self.assertFalse(frappe.copy_doc(visible, ignore_no_copy=False).client_visible)
 
 	def test_delete_all_is_refused(self):
 		"""TM-X6: Delete All on a task does not take its updates with it."""

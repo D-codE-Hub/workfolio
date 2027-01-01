@@ -6,12 +6,14 @@ from frappe.model.document import Document
 
 from workfolio.services.dates import refuse_future_date
 from workfolio.services.deletion import refuse_delete_all
+from workfolio.services.text import clean_formatted_text
 
 
 class WFTaskUpdate(Document):
 	def validate(self):
 		self.set_project()
 		refuse_future_date(self, "update_date")
+		clean_formatted_text(self)
 
 	def on_update(self):
 		self.mark_images_in_text()

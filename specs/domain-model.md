@@ -95,7 +95,7 @@ The form also shows a read-only summary (§5). It is loaded with the form and is
 | `project` | Link → WF Project | Yes | Read-only, filled from the task |
 | `update_date` | Date | Yes | Default today |
 | `update_title` | Data | Yes | Title field |
-| `client_visible` | Check | | Default 0 (PD-11) |
+| `client_visible` | Check | | Default 0 (PD-11). Not copied by *Duplicate* |
 | `work_summary` | Text Editor | Yes | Reaches the client when the update is client-visible |
 | `steps` | Table → WF Task Update Step | | |
 | `technical_notes` 🔒 | Text Editor | | The label says "Internal" |

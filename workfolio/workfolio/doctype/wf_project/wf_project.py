@@ -6,6 +6,7 @@ from workfolio.services.client_report import get_project_report
 from workfolio.services.deletion import refuse_delete_all
 from workfolio.services.payments import get_payments, has_payments
 from workfolio.services.summary import get_summaries
+from workfolio.services.text import clean_formatted_text
 
 
 class WFProject(Document):
@@ -18,6 +19,7 @@ class WFProject(Document):
 		self.validate_client_is_kept()
 		self.validate_client_is_active()
 		self.validate_from_to_dates("start_date", "expected_end_date")
+		clean_formatted_text(self)
 
 	def on_trash(self):
 		refuse_delete_all(self)

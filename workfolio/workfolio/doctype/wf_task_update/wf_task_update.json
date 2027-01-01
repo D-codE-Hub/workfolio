@@ -79,7 +79,8 @@
    "fieldtype": "Check",
    "in_list_view": 1,
    "in_standard_filter": 1,
-   "label": "Client-visible"
+   "label": "Client-visible",
+   "no_copy": 1
   },
   {
    "fieldname": "work_section",
@@ -115,7 +116,7 @@
  ],
  "index_web_pages_for_search": 0,
  "links": [],
- "modified": "2027-01-01 19:00:00.000000",
+ "modified": "2027-01-01 23:00:00.000000",
  "modified_by": "Administrator",
  "module": "Workfolio",
  "name": "WF Task Update",

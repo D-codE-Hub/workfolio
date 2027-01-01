@@ -46,7 +46,7 @@ Numbered so reviews and departures can cite them.
 - **FC15 No commits** in controllers, services or API. Frappe commits at the end of the request.
 - **FC16 Errors** use `frappe.throw(_("…"))` and name the field and what to do.
 - **FC17 Text** goes through `_()` or `__()`. User text in HTML is escaped, except Text Editor fields, which
-  Frappe sanitises on save.
+  are cleaned on save. Frappe skips some text, so each controller with such a field calls `services/text.py`.
 - **FC18 Files** are private. `make_attachments_public` stays off.
 - **FC19 Indexes** only on fields that filter or group: `project`, `task`, `client`. Add more on evidence.
 - **FC20 Patches.** After 1.0.0, a DocType change that moves data ships with a patch and a test.

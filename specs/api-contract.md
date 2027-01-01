@@ -12,7 +12,7 @@ Ordinary create, read, update, delete, submit and cancel use [standard Frappe me
 - A request that is not a GET also sends the `X-Frappe-CSRF-Token` header.
 - Dates are `YYYY-MM-DD`. Amounts are plain numbers in the site's currency. An empty field is `null`.
 - Names are record numbers such as `WF-PRJ-0001`, in exactly that form.
-- `work_summary` and `description` are HTML that Frappe cleaned on save. All other text is plain and must be escaped.
+- `work_summary` and `description` are HTML without scripts, cleaned on save. All other text is plain and must be escaped.
 
 ## Access
 

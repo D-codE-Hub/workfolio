@@ -24,6 +24,58 @@ bench --site $SITE install-app workfolio
 
 Amounts use the site's currency, and dates use its time zone. Both are set in System Settings.
 
+Then give each person a role, in their User record. Only people with one of these roles see Workfolio:
+
+- **WF User** does everything except delete.
+- **WF Manager** does the same, and can delete records that nothing links to.
+
+### Daily use
+
+Open **Workfolio** in Desk. The overview shows the figures, the tasks due soon and the recent updates.
+
+**Both roles**
+
+1. **Client:** add it under *Clients*. Set it to Inactive when the work ends, and its history stays.
+2. **Project:** add it under *Projects* with its client and cost. You change the status yourself. Nothing else does.
+3. **Tasks:** add them from the project. *Mark Complete* fills in the date. *Reopen* asks for a reason and records it.
+4. **Work done:** on the task, choose *Add Update*. Describe the work, and add steps and files.
+   - Tick *Client Visible* only when the client may read the update.
+   - *Technical Notes*, *Remarks* and *Notes* are never in the client reports.
+5. **Report for the client:** open the task or the project and choose *Print*, then *PDF*. Send the PDF. Attached files are
+   only named in it, so send those separately.
+6. **Payment:** choose *Add Payment* on the project, save, then *Submit*. Only submitted payments count. To correct
+   one, *Cancel* it and then *Amend* it.
+7. **Reports:** the five reports are in the sidebar. To give a client a list of work, use *Task Work Report*. It holds
+   client-visible updates only.
+
+**WF Manager only**
+
+- Deletes mistakes, starting with the linked records: updates, then tasks, then the project, then the client.
+- Submitted and cancelled payments cannot be deleted, and neither can their project.
+
+### Backup
+
+```bash
+bench --site $SITE backup --with-files
+```
+
+The files are written to `sites/$SITE/private/backups`. Copy them to another machine. Frappe also makes backups on a
+schedule while the scheduler runs, but only on the same disk.
+
+### Upgrade
+
+Back up first. Then:
+
+```bash
+cd $PATH_TO_YOUR_BENCH/apps/workfolio && git pull
+cd $PATH_TO_YOUR_BENCH
+bench --site $SITE migrate
+bench build --app workfolio
+bench restart        # on a production server
+```
+
+A migrate updates Workfolio's own screens, reports and print formats, and keeps your records and roles.
+
 ### Tests
 
 ```bash

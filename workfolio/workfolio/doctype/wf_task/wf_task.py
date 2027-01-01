@@ -7,6 +7,7 @@ from workfolio.services.client_report import get_task_report
 from workfolio.services.dates import refuse_future_date
 from workfolio.services.deletion import refuse_delete_all
 from workfolio.services.task_history import get_history, has_updates, record_reopening
+from workfolio.services.text import clean_formatted_text
 
 
 class WFTask(Document):
@@ -17,6 +18,7 @@ class WFTask(Document):
 		self.validate_from_to_dates("start_date", "due_date")
 		self.validate_project_is_kept()
 		self.set_completed_date()
+		clean_formatted_text(self)
 
 	def on_update(self):
 		before = self.get_doc_before_save()

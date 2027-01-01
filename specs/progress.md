@@ -11,9 +11,9 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
 | 4 Payments | ☑4A ☑4B | Done (CI) | 86 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User. In step 4 the completed project itself had money outstanding. The repeated reference warning names the other payment. Demo Website keeps the demo's three payments, because submitted and cancelled ones cannot be deleted |
-| 5 Reports, dashboard and gate | ☑5A ☑5B ☑5C ☐5D | In progress | 128 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests. 5B: the cards, both lists, the sidebar and the project print were checked the same way |
+| 5 Reports, dashboard and gate | ☑5A ☑5B ☑5C ☑5D | In progress | 133 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests. 5B: the cards, both lists, the sidebar and the project print were checked the same way. 5D: TM-S5, as Administrator: ERPNext's Project list, *Project Summary* report and *Projects* workspace open unchanged beside a WF Project. TM-S1: two more migrates, with no change in Workfolio's or ERPNext's records. TM-R8: the slowest report took 0.12 s. **Open:** TM-E2, the walkthrough in Desk as each role |
 
-**Desk gate:** not passed.
+**Desk gate:** not passed. Waiting for the owner's walkthrough (TM-E2) and approval.
 
 ## Section 2 — Frontend
 
@@ -76,3 +76,9 @@ Numbered by slice, for example "3.1: …".
 - **5.5:** All custom functions now share one check, in `workfolio/api/access.py`. They need read access to all five
   record types, WF Client included. `task.reopen` used to answer differently for an unknown and a forbidden task, and no
   longer does (TM-A2).
+- **5.6:** The audit found one security fault. Frappe does not clean formatted text that is valid JSON or has an unclosed
+  tag, so a WF User could store a script that ran when somebody opened the client print. `services/text.py` now cleans
+  that text on save, and `tests/test_text.py` proves it.
+- **5.6:** *Duplicate* on an update copied the client-visible tick, against PD-11. It no longer does.
+- **5.6:** `security-review` reads a diff, and there was none, so its criteria were applied to the whole app instead.
+- **5.8:** The version is 1.0.0. It is not tagged.
