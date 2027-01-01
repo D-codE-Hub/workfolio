@@ -1,9 +1,11 @@
 <script setup lang="ts">
 import { PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
 import { computed } from "vue";
+import { useRouter } from "vue-router";
 import type { DashboardSummary } from "../api/types";
 import { getDashboard } from "../api/workfolio";
 import DateText from "../components/DateText.vue";
+import DueDate from "../components/DueDate.vue";
 import EmptyState from "../components/EmptyState.vue";
 import ErrorState from "../components/ErrorState.vue";
 import FigureGroup, { type Figure } from "../components/FigureGroup.vue";
@@ -42,6 +44,7 @@ const UPDATE_COLUMNS: Column[] = [
 
 usePageMeta(() => ({ title: __("Dashboard") }));
 
+const router = useRouter();
 const { data: summary, loading, error, reload } = useLoad(getDashboard);
 
 const money = computed(() => getFigures(MONEY, formatMoney));
@@ -77,7 +80,7 @@ function getFigures(names: [FigureName, string][], format: (value: number) => st
 					:loading="loading"
 					:error="null"
 					:has-more="false"
-					@open="openInDesk('WF Task', $event.name)"
+					@open="router.push(`/tasks/${encodeURIComponent($event.name)}`)"
 				>
 					<template #cell-task_title="{ row }">
 						<span class="truncate text-base-medium text-ink-gray-8">{{
@@ -85,19 +88,7 @@ function getFigures(names: [FigureName, string][], format: (value: number) => st
 						}}</span>
 					</template>
 					<template #cell-due_date="{ row }">
-						<span
-							class="flex items-center gap-1"
-							:class="row.overdue && 'text-ink-red-6'"
-						>
-							<!-- An icon too, because colour alone does not reach everyone. -->
-							<span
-								v-if="row.overdue"
-								class="lucide-circle-alert size-3.5"
-								role="img"
-								:aria-label="__('Overdue')"
-							/>
-							<DateText :date="row.due_date" />
-						</span>
+						<DueDate :date="row.due_date" :overdue="row.overdue" />
 					</template>
 					<template #empty>
 						<EmptyState

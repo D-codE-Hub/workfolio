@@ -25,6 +25,7 @@ import ProjectDialog from "./ProjectDialog.vue";
 import ProjectPayments from "./ProjectPayments.vue";
 import ProjectTasks from "./ProjectTasks.vue";
 import ProjectUpdates from "./ProjectUpdates.vue";
+import TaskDialog from "./TaskDialog.vue";
 
 interface Tab {
 	value: string;
@@ -77,12 +78,26 @@ const client = computed(
 	() => project.value && { value: project.value.client, label: project.value.client_name }
 );
 const isDialogOpen = ref(false);
+const isTaskDialogOpen = ref(false);
+/** Counts the tasks added here. A new number makes the open list read its rows again. */
+const addedTasks = ref(0);
 
 /** In the address, so a reload or *Back* finds the same tab. */
 const tab = computed(() => TABS.find(({ value }) => value === route.query.tab) ?? TABS[0]);
 
 function openTab(value: string | number) {
 	router.replace({ query: value === TABS[0].value ? {} : { tab: value } });
+}
+
+/** Updates and payments are made in Desk until their forms are built (PD-34). */
+function create({ doctype }: Tab) {
+	if (doctype === "WF Task") isTaskDialogOpen.value = true;
+	else createInDesk(doctype, { project: props.name });
+}
+
+function showNewTask() {
+	addedTasks.value++;
+	reload();
 }
 
 usePageMeta(() => ({ title: title.value }));
@@ -125,11 +140,11 @@ usePageMeta(() => ({ title: title.value }));
 					class="absolute right-0 top-0"
 					icon-left="lucide-plus"
 					:label="tab.create"
-					@click="createInDesk(tab.doctype, { project: name })"
+					@click="create(tab)"
 				/>
 			</div>
 			<TabPanel v-for="{ value, list } in TABS" :key="value" :value="value" class="pt-3">
-				<component :is="list" :project="name" />
+				<component :is="list" :key="addedTasks" :project="name" />
 			</TabPanel>
 		</Tabs>
 
@@ -142,5 +157,11 @@ usePageMeta(() => ({ title: title.value }));
 		:client="client"
 		@saved="reload"
 		@deleted="router.replace('/projects')"
+	/>
+	<TaskDialog
+		v-model:open="isTaskDialogOpen"
+		:name="null"
+		:project="{ value: name, label: title }"
+		@saved="showNewTask"
 	/>
 </template>

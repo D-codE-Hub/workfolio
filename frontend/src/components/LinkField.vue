@@ -15,8 +15,13 @@ const props = defineProps<{
 	/** The title of the value the form starts with, which the server sends apart from the record. */
 	selected?: LinkOption | null;
 	required?: boolean;
+	/** For a filter: the label is only read aloud, and this option empties the field. */
+	emptyLabel?: string;
 }>();
 const model = defineModel<string>({ required: true });
+
+/** Still read aloud. The button takes no `aria-label` of its own. */
+const HIDDEN_LABEL = "[&>label]:sr-only [&>div]:!mt-0";
 
 const isOpen = ref(false);
 const query = ref("");
@@ -32,7 +37,7 @@ const options = computed(() => {
 	const known = [chosen.value, props.selected].find((option) => option?.value === value);
 	const isMissing = value && !found.value.some((option) => option.value === value);
 	const all = isMissing ? [known ?? { value }, ...found.value] : found.value;
-	return all.map(toOption);
+	return props.emptyLabel ? [emptyOption(props.emptyLabel), ...all.map(toOption)] : all.map(toOption);
 });
 
 const searchLater = debounce(search, 250);
@@ -66,6 +71,10 @@ function choose(value: string | number | null | undefined) {
 	model.value = String(value ?? "");
 }
 
+function emptyOption(label: string) {
+	return { type: "custom" as const, key: "empty", label, onClick: () => choose("") };
+}
+
 /** The number tells apart two records with the same title. */
 function toOption({ value, label }: LinkOption) {
 	return label ? { value, label, description: value } : { value, label: value };
@@ -82,6 +91,7 @@ function toOption({ value, label }: LinkOption) {
 		:filterable="false"
 		:loading="searching && !found.length"
 		:label="label"
+		:class="emptyLabel && HIDDEN_LABEL"
 		:placeholder="placeholder"
 		:required="required"
 		:empty-text="failed ? __('The search failed. Try again.') : __('No match')"

@@ -23,7 +23,7 @@ Starts when the Desk gate has passed.
 |---|---|---|---|---|---|
 | 6 Frontend foundation | ☑6A ☑6B | Done (CI) | 138 + 22 | 2027-01-01 | 138 on the server, 22 in the frontend. **(B)** In Chromium as WF User and WF Manager: the client list with search, filter, create and edit, a refused save, an expired session, and deleting as the manager only. TM-F9: at 1440 and 768 pixels, and a row opened with the keyboard. Paging, no connection and no access were shown with stubbed answers |
 | 7 Dashboard, clients, projects | ☑7A ☑7B | Done (CI) | 138 + 38 | 2027-01-01 | 138 on the server, 38 in the frontend. **(B)** 7A in Chromium: the dashboard's figures equal the API's, and a client is created, opened, edited and found again after Back as WF User, and deleted as WF Manager. TM-F8: the second save is refused and the text stays. TM-F9: at 1440 and 768 pixels, and a client opened with the keyboard. The list of tasks due soon was filled with stubbed answers, because the demo has none. 7B in Chromium: a project is created, found, opened with the keyboard and edited as WF User, its status is changed in Desk and seen here after a reload, and it is deleted as WF Manager. The figures of Demo Website equal the API's. TM-F3: a missing client and a wrong end date. TM-F8 and TM-F9 as in 7A. The demo passes as WF User and as WF Manager. Two more migrates changed no record of Workfolio, and none of ERPNext's customers, projects or tasks |
-| 8 Tasks and documentation | ☐8A ☐8B | Not started | – | – | |
+| 8 Tasks and documentation | ☑8A ☐8B | In progress | 139 + 50 | 2027-01-01 | 139 on the server, 50 in the frontend. **(B)** 8A in Chrome, as Administrator: a task is created, found, completed, reopened with a reason and put on hold with the keyboard. TM-F8: the second save is refused, and *Reload task* shows the newer one. TM-F9: at 1440 and 768 pixels. The roles are covered by tests, and are walked through when the phase is finished |
 | 9 Payments and reports | ☐9A ☐9B | Not started | – | – | |
 | 10 Release | ☐10A ☐10B | Not started | – | – | |
 
@@ -99,3 +99,7 @@ Numbered by slice, for example "3.1: …".
 - **7.4:** The page shows credit in place of outstanding when the client has overpaid, as Desk does. The project's internal
   notes are in the *Edit* dialog only, because `project.get_overview` leaves them out.
 - **7.4:** Each tab has a button for a new task, update or payment (requirement §8.3 C). It opens Desk until Phases 8 and 9 (PD-34).
+- **8.1:** The database sorts empty dates first, so the list orders by a value that standard `get_list` computes. The contract
+  describes it. No function was added.
+- **8.2:** The *Edit* dialog has no status for an existing task. A status changed there would skip the reason that PD-38 asks for.
+- **8.2:** Until 8B, a task's updates, and *New update*, open Desk (PD-34).

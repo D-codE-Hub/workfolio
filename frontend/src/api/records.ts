@@ -5,9 +5,12 @@ import type { Attachment, DocType, LinkOption, Payment, Records } from "./types"
 
 export type Filter = [field: string, operator: string, value: unknown];
 
+/** A value the server computes, such as `{ IFNULL: ["due_date", "'9999-12-31'"], as: "due_order" }`. */
+export type ComputedField = Record<string, string | string[]>;
+
 export interface ListQuery {
 	/** May hold a linked title, such as `client.client_name as client_name`. */
-	fields: string[];
+	fields: (string | ComputedField)[];
 	filters?: Filter[];
 	/** A record needs to match only one of these. */
 	orFilters?: Filter[];

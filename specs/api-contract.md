@@ -161,6 +161,8 @@ in the [domain model](./domain-model.md).
   frappe-ui reads `message`.
 - **Two people editing.** Without `modified` in the update, the last save wins without a warning. With it, the second
   one gets `TimestampMismatchError`.
+- **Empty dates sort first.** To put them last, `fields` may hold `{"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}`,
+  and `order_by` may then name `due_order`.
 - **Attachments are public unless `is_private=1` is sent.** Always send it (FC18).
 - **The server decides** a payment's client, an update's project and a task's completed date (FC14). A different project
   on an update is refused. The others are replaced.

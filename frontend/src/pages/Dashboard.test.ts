@@ -1,5 +1,6 @@
 import { flushPromises, mount } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import { createMemoryHistory, createRouter } from "vue-router";
 import { setBoot } from "../session";
 import { makeBoot } from "../test/boot";
 import { serve, setCookieUser } from "../test/server";
@@ -49,8 +50,14 @@ afterEach(() => {
 	vi.restoreAllMocks();
 });
 
+const routes = [{ path: "/:path(.*)*", component: { template: "<div />" } }];
+const router = createRouter({ history: createMemoryHistory(), routes });
+
 async function open() {
-	const wrapper = mount(Dashboard, { attachTo: document.body });
+	const wrapper = mount(Dashboard, {
+		global: { plugins: [router] },
+		attachTo: document.body,
+	});
 	await flushPromises();
 	return wrapper;
 }
@@ -72,15 +79,15 @@ it("shows every figure as the server sent it (TM-F6, TM-X3)", async () => {
 	]);
 });
 
-it("marks overdue tasks, counts those left out, and opens a task in Desk", async () => {
-	const openTab = vi.spyOn(window, "open").mockReturnValue(null);
+it("marks overdue tasks, counts those left out, and opens a task", async () => {
 	serve({ body: { message: SUMMARY } });
 	const page = await open();
 	expect(page.findAll('[aria-label="Overdue"]')).toHaveLength(1);
 	expect(page.text()).toContain("And 10 more");
 	expect(page.text()).toContain("No updates yet");
 	await page.get('button[data-slot="list-row"]').trigger("click");
-	expect(openTab).toHaveBeenCalledWith("/desk/wf-task/WF-TSK-0001", "_blank", "noopener");
+	await flushPromises();
+	expect(router.currentRoute.value.path).toBe("/tasks/WF-TSK-0001");
 });
 
 it("offers to try again when it cannot be loaded (TM-F5)", async () => {

@@ -5,11 +5,11 @@ from unittest.mock import patch
 
 import frappe
 from frappe.api.v1 import update_doc
-from frappe.client import set_value
+from frappe.client import get_list, set_value
 from frappe.desk.form.load import run_onload
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
-from frappe.utils import today
+from frappe.utils import add_days, today
 
 from workfolio.api import dashboard, project, report, session, task
 from workfolio.services.dashboard import LIST_LENGTH
@@ -256,6 +256,20 @@ class TestOtherResponses(IntegrationTestCase):
 			set(result["updates"][0]),
 			{"update_date", "update_title", "work_summary", "steps", "attachments"},
 		)
+
+	def test_tasks_without_a_due_date_come_last(self):
+		"""TM-F5: the task list of the frontend, ordered by a value that standard `get_list` computes."""
+		project = make_project().name
+		due = [None, add_days(today(), 3), today()]
+		undated, later, sooner = (make_task(project=project, due_date=date).name for date in due)
+		with self.set_user(make_user(USER)):
+			rows = get_list(
+				"WF Task",
+				fields=["name", {"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}],
+				filters=[["project", "=", project]],
+				order_by="due_order asc, creation desc, name desc",
+			)
+		self.assertEqual([row.name for row in rows], [sooner, later, undated])
 
 	def test_a_stale_save_is_refused(self):
 		"""The contract's rule for two people editing one record: send back `modified`, and it is checked."""

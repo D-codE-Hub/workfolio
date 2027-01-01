@@ -1,5 +1,6 @@
 <script setup lang="ts" generic="Values extends Record<string, string>">
-/** A search box and a choice for each filter. An empty value means all. */
+/** A search box and a choice for each filter. An empty value means all, unless the filter says otherwise. The slot
+ * is for a filter of another kind. */
 import { Button, debounce, FormControl } from "frappe-ui";
 import { computed, ref, watch } from "vue";
 import { __ } from "../translate";
@@ -8,6 +9,8 @@ export interface FilterField {
 	key: string;
 	label: string;
 	options: string[];
+	/** What an empty value shows, if not all. */
+	emptyLabel?: string;
 }
 
 defineProps<{ placeholder: string; fields: FilterField[] }>();
@@ -27,8 +30,8 @@ const isFiltered = computed(() =>
 );
 
 function getOptions(field: FilterField) {
-	const all = { label: __("{0}: all", [field.label]), value: "" };
-	return [all, ...field.options.map((option) => ({ label: __(option), value: option }))];
+	const empty = { label: field.emptyLabel ?? __("{0}: all", [field.label]), value: "" };
+	return [empty, ...field.options.map((option) => ({ label: __(option), value: option }))];
 }
 
 function setValue(key: string, value: string | null) {
@@ -65,6 +68,7 @@ function clear() {
 				@update:model-value="setValue(field.key, $event)"
 			/>
 		</div>
+		<slot />
 		<Button v-if="isFiltered" variant="ghost" :label="__('Clear')" @click="clear" />
 	</div>
 </template>

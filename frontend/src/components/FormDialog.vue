@@ -24,6 +24,8 @@ const props = defineProps<{
 	loadError?: unknown;
 	/** The user may look but not save. */
 	readonly?: boolean;
+	/** In place of *Save*. */
+	saveLabel?: string;
 }>();
 const open = defineModel<boolean>("open", { required: true });
 const emit = defineEmits<{ save: []; retry: [] }>();
@@ -67,7 +69,7 @@ function close() {
 					type="submit"
 					variant="solid"
 					:form="formId"
-					:label="__('Save')"
+					:label="saveLabel ?? __('Save')"
 					:loading="saving"
 					:disabled="loading || Boolean(loadError)"
 				/>

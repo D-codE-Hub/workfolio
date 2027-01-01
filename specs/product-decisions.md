@@ -80,3 +80,12 @@ one is confirmed or altered.
 | PD-33 | What does a client in the list open? | A page with the client's projects and a side panel of contact details. *Edit* opens the dialog of PD-31 | Low | Confirmed 2027-01-01 |
 | PD-34 | What do rows and buttons do whose frontend screen is not built yet? | Open Desk in a new tab, until Phases 7B to 9 replace each link | Low | Confirmed 2027-01-01 |
 | PD-35 | What do the tabs of the project page list? | Every record of the project, in pages, and not only the latest 10 | Low | Confirmed 2027-01-01 |
+
+## Before Phase 8
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-36 | How does the task page show its updates? | As a timeline with the whole content of each update, newest first, and the task's details in a side panel. *Edit* opens the update's form page | Medium | Confirmed 2027-01-01 |
+| PD-37 | Which tasks does the task list open with? | Those To Do, In Progress or On Hold, the earliest due date first and overdue ones in red. Other statuses are a filter | Low | Confirmed 2027-01-01 |
+| PD-38 | How is a task's status changed? | On its page, from a menu or with *Mark complete*. A completed task has only *Reopen*, which always asks for a reason | Low | Confirmed 2027-01-01 |
+| PD-39 | What happens to unsaved text when the update form is closed? | The browser asks first. No draft is stored. A failed save and an expired session keep the text | Low | Confirmed 2027-01-01 |

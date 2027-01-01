@@ -35,3 +35,26 @@ it("offers what the server finds, and shows the title of the one chosen", async 
 	expect(field.props("modelValue")).toBe("WF-CLI-0002");
 	expect(field.get("button").text()).toContain("Beta");
 });
+
+it("empties a filter with its first option, and hides its label from view only", async () => {
+	setCookieUser("ann@example.com");
+	serve({ body: { message: [] } });
+	const field = mount(LinkField, {
+		props: {
+			doctype: "WF Project" as const,
+			label: "Project",
+			placeholder: "Project: all",
+			emptyLabel: "Project: all",
+			selected: { value: "WF-PRJ-0001", label: "Website" },
+			modelValue: "WF-PRJ-0001",
+		},
+		attachTo: document.body,
+	});
+	expect(field.get("label").text()).toBe("Project");
+	expect(field.get("label").attributes("for")).toBe(field.get("button").attributes("id"));
+	await field.get("button").trigger("click");
+	await flushPromises();
+	document.querySelector<HTMLElement>('[role="option"]')!.click();
+	await flushPromises();
+	expect(field.emitted("update:modelValue")).toEqual([[""]]);
+});
