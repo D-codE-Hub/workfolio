@@ -37,6 +37,9 @@ jobs:
     steps:
       - name: Clone
         uses: actions/checkout@v6
+        with:
+          # The upgrade test needs the v1.0.0 tag.
+          fetch-depth: 0
 
       - name: Find tests
         run: |
@@ -103,6 +106,35 @@ jobs:
           bench --site test_site run-tests --app workfolio
         env:
           TYPE: server
+
+      - name: Install 1.0.0 with data on a second site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          git -C apps/workfolio fetch --no-tags "$GITHUB_WORKSPACE" refs/tags/v1.0.0:refs/tags/v1.0.0
+          git -C apps/workfolio checkout --force v1.0.0
+          # Also removes the Node packages and the built frontend, which 1.0.0 did not have.
+          git -C apps/workfolio clean -ffdxq
+          bench new-site --db-root-password root --admin-password admin upgrade_site
+          bench --site upgrade_site install-app workfolio
+          env/bin/python "$GITHUB_WORKSPACE/.github/helper/upgrade.py" create upgrade_site
+
+      - name: Upgrade it as the README says
+        working-directory: /home/runner/frappe-bench
+        run: |
+          git -C apps/workfolio checkout --force "$GITHUB_SHA"
+          bench setup requirements --node workfolio
+          bench --site upgrade_site migrate
+          bench build --app workfolio
+          env/bin/python "$GITHUB_WORKSPACE/.github/helper/upgrade.py" check upgrade_site
+          bench --site upgrade_site migrate
+          env/bin/python "$GITHUB_WORKSPACE/.github/helper/upgrade.py" check upgrade_site
+          test -f apps/workfolio/workfolio/www/workfolio.html
+
+      - name: Run Tests on the upgraded site
+        working-directory: /home/runner/frappe-bench
+        run: |
+          bench --site upgrade_site set-config allow_tests true
+          bench --site upgrade_site run-tests --app workfolio
 
       - name: Check the frontend
         working-directory: /home/runner/frappe-bench/apps/workfolio/frontend

@@ -1,5 +1,6 @@
 import frappe
 from frappe.apps import get_apps
+from frappe.boot import get_app_data
 from frappe.desk.desktop import get_workspaces
 from frappe.tests import IntegrationTestCase
 
@@ -36,6 +37,11 @@ class TestWorkspaceAccess(IntegrationTestCase):
 			with self.subTest(role=role), self.set_user(make_user(role)):
 				self.assertTrue(sees_workspace())
 				self.assertTrue(sees_app_entry())
+
+	def test_the_app_entry_opens_the_frontend_and_keeps_a_link_to_desk(self):
+		"""PD-44"""
+		app = next(app for app in get_app_data() if app["app_name"] == "workfolio")
+		self.assertEqual((app["app_route"], app["desk_route"]), ("/workfolio", "/desk/workfolio"))
 
 	def test_a_user_without_a_wf_role_does_not(self):
 		with self.set_user(make_user("Desk User")):
