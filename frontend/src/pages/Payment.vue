@@ -1,12 +1,14 @@
 <script setup lang="ts">
 /** One payment, and what can be done with it in its status (PD-40). */
-import { Breadcrumbs, Button, LoadingIndicator, PageHeader, usePageMeta } from "frappe-ui";
+import { Button, LoadingIndicator, usePageMeta } from "frappe-ui";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { readPayment } from "../api/payments";
+import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
 import ErrorState from "../components/ErrorState.vue";
 import MoneyText from "../components/MoneyText.vue";
+import PageTop from "../components/PageTop.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useLoad } from "../composables/useLoad";
 import { usePaymentActions } from "../composables/usePaymentActions";
@@ -60,18 +62,13 @@ usePageMeta(() => ({ title: props.name }));
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs
-			:items="[
-				{ label: __('Payments'), route: '/payments' },
-				{ label: name, route: getPath(name) },
-			]"
-		/>
-		<div v-if="details" class="flex shrink-0 gap-2">
-			<Button
+	<PageTop :title="name" :parents="[{ label: __('Payments'), route: '/payments' }]">
+		<!-- What moves money keeps its words on a phone. -->
+		<template v-if="details">
+			<ActionButton
 				v-if="isDraft && can('write', 'WF Payment')"
 				:label="__('Edit')"
-				icon-left="lucide-pencil"
+				icon="lucide-pencil"
 				@click="isEditing = true"
 			/>
 			<Button
@@ -95,14 +92,17 @@ usePageMeta(() => ({ title: props.name }));
 				icon-left="lucide-pencil"
 				@click="isAmending = true"
 			/>
-		</div>
-	</PageHeader>
+		</template>
+	</PageTop>
 
 	<ErrorState v-if="error" :error="error" @retry="reload" />
 	<div v-else-if="!details || !payment" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="card m-5 max-w-3xl space-y-8 p-6 text-base text-ink-gray-8">
+	<div
+		v-else
+		class="card m-5 max-w-3xl space-y-8 p-6 phone:m-4 phone:p-4 text-base text-ink-gray-8"
+	>
 		<div class="space-y-2">
 			<div class="flex items-center gap-3">
 				<MoneyText class="text-2xl-semibold text-ink-gray-9" :amount="payment.amount" />

@@ -1,13 +1,15 @@
 <script setup lang="ts">
 /** One task: its updates, with the status and details beside them (PD-36). */
-import { Breadcrumbs, Button, LoadingIndicator, PageHeader, usePageMeta } from "frappe-ui";
+import { Button, LoadingIndicator, usePageMeta } from "frappe-ui";
 import { computed, defineAsyncComponent, ref } from "vue";
 import { useRouter } from "vue-router";
 import { getClientPdfUrl } from "../api/reports";
 import { readTask } from "../api/tasks";
+import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
 import DueDate from "../components/DueDate.vue";
 import ErrorState from "../components/ErrorState.vue";
+import PageTop from "../components/PageTop.vue";
 import PriorityText from "../components/PriorityText.vue";
 import { useLoad } from "../composables/useLoad";
 import { can } from "../session";
@@ -49,35 +51,29 @@ usePageMeta(() => ({ title: title.value }));
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs
-			:items="[
-				{ label: __('Tasks'), route: '/tasks' },
-				{ label: title, route: `/tasks/${encodeURIComponent(name)}` },
-			]"
-		/>
-		<div v-if="task" class="flex shrink-0 gap-2">
-			<Button
+	<PageTop :title="title" :parents="[{ label: __('Tasks'), route: '/tasks' }]">
+		<template v-if="task">
+			<ActionButton
 				:label="__('Client report')"
-				icon-left="lucide-file-text"
+				icon="lucide-file-text"
 				:tooltip="__('Opens the PDF. It holds client-visible updates only.')"
 				:href="getClientPdfUrl('WF Task', name)"
 			/>
-			<Button
+			<ActionButton
 				v-if="can('write', 'WF Task')"
 				:label="__('Edit')"
-				icon-left="lucide-pencil"
+				icon="lucide-pencil"
 				@click="isDialogOpen = true"
 			/>
-		</div>
-	</PageHeader>
+		</template>
+	</PageTop>
 
 	<ErrorState v-if="error" :error="error" @retry="reload" />
 	<div v-else-if="!task" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-		<section class="card min-w-0 space-y-4 p-5">
+	<div v-else class="grid items-start gap-5 p-5 phone:p-4 lg:grid-cols-[minmax(0,1fr)_20rem]">
+		<section class="card min-w-0 space-y-4 p-5 phone:p-4">
 			<div class="flex items-center justify-between">
 				<h2 class="text-lg-semibold text-ink-gray-9">{{ __("Updates") }}</h2>
 				<Button
@@ -91,7 +87,7 @@ usePageMeta(() => ({ title: title.value }));
 		</section>
 
 		<aside
-			class="card space-y-6 p-5 text-base text-ink-gray-8 max-lg:order-first [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
+			class="card space-y-6 p-5 phone:p-4 text-base text-ink-gray-8 max-lg:order-first [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
 			:aria-label="__('Task details')"
 		>
 			<TaskStatus :task="task" @changed="reloadAll" />

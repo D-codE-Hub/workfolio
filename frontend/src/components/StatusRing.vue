@@ -73,7 +73,7 @@ function getColor(status: string): string {
 			<li v-for="{ status, count, route } in counts" :key="status">
 				<RouterLink
 					:to="route"
-					class="flex h-8 items-center gap-2 rounded-4 px-2 text-base text-ink-gray-7 hover:bg-surface-gray-2"
+					class="flex h-8 phone:h-10 items-center gap-2 rounded-4 px-2 text-base text-ink-gray-7 hover:bg-surface-gray-2"
 				>
 					<span
 						class="size-2.5 shrink-0 rounded-full"

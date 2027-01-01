@@ -1,16 +1,18 @@
 <script setup lang="ts">
 /** Payments of every project, newest first, under the money position they add up to (PD-42). */
-import { Button, ErrorMessage, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
+import { ErrorMessage, usePageMeta } from "frappe-ui";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { listPayments, readPosition, type Position } from "../api/payments";
 import { readTitle, type Filter } from "../api/records";
+import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
 import FigureGroup from "../components/FigureGroup.vue";
 import LinkField from "../components/LinkField.vue";
 import ListFilters from "../components/ListFilters.vue";
 import MoneyText from "../components/MoneyText.vue";
+import PageTop from "../components/PageTop.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useListQuery } from "../composables/useListQuery";
@@ -27,13 +29,13 @@ const FILTERS = [
 	{ key: "payment_mode", label: __("Mode"), options: PAYMENT_MODES },
 ];
 const COLUMNS: Column[] = [
-	{ key: "name", label: __("Payment"), width: "8rem", wideOnly: true },
-	{ key: "project_name", label: __("Project"), width: "1.5fr" },
+	{ key: "name", label: __("Payment"), width: "8rem", wideOnly: true, phone: "hidden" },
+	{ key: "project_name", label: __("Project"), width: "1.5fr", phone: "title" },
 	{ key: "client_name", label: __("Client"), width: "1fr", wideOnly: true },
 	{ key: "payment_date", label: __("Date"), width: "6rem" },
 	{ key: "payment_mode", label: __("Mode"), width: "7rem", wideOnly: true },
 	{ key: "docstatus", label: __("Status"), width: "5.5rem" },
-	{ key: "amount", label: __("Amount"), width: "7.5rem", align: "right" },
+	{ key: "amount", label: __("Amount"), width: "7.5rem", align: "right", phone: "corner" },
 ];
 const FIGURES: [keyof Position, string, string][] = [
 	["received", __("Received"), "lucide-banknote"],
@@ -94,18 +96,17 @@ function openPayment(name: string) {
 </script>
 
 <template>
-	<PageHeader>
-		<PageHeaderTitle :title="__('Payments')" />
-		<Button
+	<PageTop :title="__('Payments')">
+		<ActionButton
 			v-if="can('create', 'WF Payment')"
 			variant="solid"
-			icon-left="lucide-plus"
+			icon="lucide-plus"
 			:label="__('New payment')"
 			@click="isDialogOpen = true"
 		/>
-	</PageHeader>
+	</PageTop>
 
-	<div class="space-y-5 p-5">
+	<div class="space-y-5 p-5 phone:p-4">
 		<ErrorMessage v-if="positionError" :message="positionError as Error" />
 		<FigureGroup
 			v-else
@@ -119,7 +120,7 @@ function openPayment(name: string) {
 				:placeholder="__('Search payments, projects or clients')"
 				:fields="FILTERS"
 			>
-				<div class="w-48">
+				<div class="w-48 phone:w-auto">
 					<LinkField
 						:model-value="filters.project"
 						doctype="WF Project"

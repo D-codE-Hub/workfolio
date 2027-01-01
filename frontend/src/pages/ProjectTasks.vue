@@ -19,8 +19,8 @@ const router = useRouter();
 
 const COLUMNS: Column[] = [
 	{ key: "task_title", label: __("Task"), width: "1fr" },
-	{ key: "status", label: __("Status"), width: "6rem" },
-	{ key: "priority", label: __("Priority"), width: "6rem", wideOnly: true },
+	{ key: "status", label: __("Status"), width: "6rem", phone: "corner" },
+	{ key: "priority", label: __("Priority"), width: "6rem", wideOnly: true, phone: "detail" },
 	{ key: "due_date", label: __("Due"), width: "6rem", align: "right" },
 ];
 

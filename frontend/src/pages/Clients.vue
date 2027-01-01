@@ -1,12 +1,14 @@
 <script setup lang="ts">
-import { Avatar, Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
+import { Avatar, usePageMeta } from "frappe-ui";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { listPage, type Filter } from "../api/records";
 import type { Client } from "../api/types";
+import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
 import ListFilters from "../components/ListFilters.vue";
+import PageTop from "../components/PageTop.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useListQuery } from "../composables/useListQuery";
@@ -26,10 +28,10 @@ const FILTERS = [{ key: "status", label: __("Status"), options: ["Active", "Inac
 const COLUMNS: Column[] = [
 	{ key: "client_name", label: __("Client"), width: "2fr" },
 	{ key: "company_name", label: __("Company"), width: "2fr" },
-	{ key: "status", label: __("Status"), width: "5rem" },
+	{ key: "status", label: __("Status"), width: "5rem", phone: "corner" },
 	{ key: "email", label: __("Email"), width: "2fr", wideOnly: true },
-	{ key: "phone", label: __("Phone"), width: "9rem", wideOnly: true },
-	{ key: "creation", label: __("Added"), width: "6rem", align: "right" },
+	{ key: "phone", label: __("Phone"), width: "9rem", wideOnly: true, phone: "detail" },
+	{ key: "creation", label: __("Added"), width: "6rem", align: "right", phone: "hidden" },
 ];
 
 usePageMeta(() => ({ title: __("Clients") }));
@@ -60,18 +62,17 @@ function loadPage(start: number, length: number) {
 </script>
 
 <template>
-	<PageHeader>
-		<PageHeaderTitle :title="__('Clients')" />
-		<Button
+	<PageTop :title="__('Clients')">
+		<ActionButton
 			v-if="can('create', 'WF Client')"
 			variant="solid"
-			icon-left="lucide-plus"
+			icon="lucide-plus"
 			:label="__('New client')"
 			@click="isDialogOpen = true"
 		/>
-	</PageHeader>
+	</PageTop>
 
-	<div class="space-y-4 p-5">
+	<div class="space-y-4 p-5 phone:p-4">
 		<ListFilters
 			v-model:search="search"
 			v-model:values="filters"

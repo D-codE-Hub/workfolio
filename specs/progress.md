@@ -148,3 +148,6 @@ Numbered by slice, for example "3.1: …".
   whole report at once. *Tasks due soon* on the dashboard is a summary and has none.
 - **After 11:** In `yarn dev` the charts did not load, because Vite bundles packages in advance and frappe-ui is source.
   `vite.config.ts` now leaves frappe-ui out of that. A build was never affected.
+- **After 11:** The frontend has a layout for phones (PD-51). The owner asked for it, because a phone is what they use most. `usePhone.ts` decides,
+  and sets `data-phone` for the styles: the variant `phone:` and `phone.css`. A phone held sideways counts too. frappe-ui's `MobileShell` is
+  not used beside `DesktopShell`, because changing shells opens the page again and loses unsaved text. Its tab bar and sheet are used.

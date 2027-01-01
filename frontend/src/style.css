@@ -1,5 +1,6 @@
 @import "frappe-ui/style.css";
 @import "./theme.css";
+@import "./phone.css";
 
 /* The shell is one screen high and scrolls inside. On paper it has to be as long as its content. */
 @media print {

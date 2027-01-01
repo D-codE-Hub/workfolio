@@ -1,13 +1,11 @@
 <script setup lang="ts">
 /** Records work on a task, or edits an update. What the client gets to see is always stated (PD-31, PD-39). */
 import {
-	Breadcrumbs,
 	Button,
 	dialog,
 	ErrorMessage,
 	FormControl,
 	LoadingIndicator,
-	PageHeader,
 	Switch,
 	toast,
 	usePageMeta,
@@ -15,12 +13,15 @@ import {
 import { computed, defineAsyncComponent, nextTick, ref } from "vue";
 import { useRoute } from "vue-router";
 import { deleteRecord } from "../api/records";
+import ActionButton from "../components/ActionButton.vue";
 import DateField from "../components/DateField.vue";
 import ErrorState from "../components/ErrorState.vue";
 import FilesField from "../components/FilesField.vue";
 import LinkField from "../components/LinkField.vue";
+import PageTop from "../components/PageTop.vue";
 import StepsField from "../components/StepsField.vue";
 import { useLeaveGuard } from "../composables/useLeaveGuard";
+import { isPhone } from "../composables/usePhone";
 import { useUpdateForm } from "../composables/useUpdateForm";
 import { can } from "../session";
 import { __ } from "../translate";
@@ -46,10 +47,9 @@ const title = computed(() => {
 	if (isNew.value) return __("New update");
 	return record.value?.update_title ?? props.name;
 });
-const breadcrumbs = computed(() => [
+const parents = computed(() => [
 	{ label: __("Tasks"), route: "/tasks" },
 	...(task.value ? [{ label: task.value.task_title, route: getTaskPath(task.value.name) }] : []),
-	{ label: title.value, route: route.fullPath },
 ]);
 /** Where *Cancel* goes: the page the form belongs to. */
 const parentPath = computed(() => {
@@ -104,19 +104,19 @@ usePageMeta(() => ({ title: title.value }));
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs :items="breadcrumbs" />
-		<div v-if="!form.loading.value && !form.loadError.value" class="flex shrink-0 gap-2">
-			<Button
+	<PageTop :title="title" :parents="parents">
+		<template v-if="!form.loading.value && !form.loadError.value">
+			<ActionButton
 				v-if="record && can('delete', 'WF Task Update')"
 				variant="ghost"
 				theme="red"
-				icon-left="lucide-trash-2"
+				icon="lucide-trash-2"
 				:label="__('Delete')"
 				:disabled="saving"
 				@click="askToDelete"
 			/>
-			<Button :label="__('Cancel')" :disabled="saving" :route="parentPath" />
+			<!-- On a phone, the way back does the same. -->
+			<Button v-if="!isPhone" :label="__('Cancel')" :disabled="saving" :route="parentPath" />
 			<Button
 				v-if="!isReadonly"
 				type="submit"
@@ -125,14 +125,14 @@ usePageMeta(() => ({ title: title.value }));
 				:label="__('Save')"
 				:loading="saving"
 			/>
-		</div>
-	</PageHeader>
+		</template>
+	</PageTop>
 
 	<ErrorState v-if="form.loadError.value" :error="form.loadError.value" @retry="form.load" />
 	<div v-else-if="form.loading.value" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<form v-else :id="FORM_ID" class="p-5" @submit.prevent="save">
+	<form v-else :id="FORM_ID" class="p-5 phone:p-4" @submit.prevent="save">
 		<div ref="top"><ErrorMessage class="mb-4" :message="error as Error" /></div>
 		<!-- Not disabled while saving: an editor that is switched off and on reports a change nobody made. -->
 		<fieldset
@@ -140,7 +140,7 @@ usePageMeta(() => ({ title: title.value }));
 			:inert="saving"
 			class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
 		>
-			<div class="card min-w-0 space-y-6 p-5">
+			<div class="card min-w-0 space-y-6 p-5 phone:p-4">
 				<LinkField
 					v-if="!task"
 					v-model="values.task"
@@ -185,7 +185,7 @@ usePageMeta(() => ({ title: title.value }));
 				</div>
 			</div>
 
-			<div class="card space-y-6 p-5 max-lg:order-first">
+			<div class="card space-y-6 p-5 phone:p-4 max-lg:order-first">
 				<section class="space-y-2 rounded-4 border border-outline-gray-1 p-3">
 					<Switch v-model="isVisible" :label="__('Client-visible')" />
 					<p class="text-p-sm text-ink-gray-6" aria-live="polite">

@@ -1,17 +1,20 @@
 <script setup lang="ts">
-import { Button, PageHeader, PageHeaderTitle, Skeleton, usePageMeta } from "frappe-ui";
+import { Button, Skeleton, usePageMeta } from "frappe-ui";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import type { DashboardSummary } from "../api/types";
 import { getDashboard, getDashboardCharts } from "../api/workfolio";
+import ActionButton from "../components/ActionButton.vue";
 import DueDate from "../components/DueDate.vue";
 import EmptyState from "../components/EmptyState.vue";
 import ErrorState from "../components/ErrorState.vue";
 import FigureGroup, { type Figure } from "../components/FigureGroup.vue";
 import MonthChart from "../components/MonthChart.vue";
+import PageTop from "../components/PageTop.vue";
 import PanelCard from "../components/PanelCard.vue";
 import PriorityText from "../components/PriorityText.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
+import { isPhone } from "../composables/usePhone";
 import { useLoad } from "../composables/useLoad";
 import { formatMoney, formatShortMoney } from "../format";
 import { can, session } from "../session";
@@ -39,7 +42,7 @@ const TASK_COLUMNS: Column[] = [
 	{ key: "task_title", label: __("Task"), width: "2fr" },
 	{ key: "project_name", label: __("Project"), width: "1.5fr" },
 	{ key: "priority", label: __("Priority"), width: "6rem" },
-	{ key: "due_date", label: __("Due"), width: "7rem", align: "right" },
+	{ key: "due_date", label: __("Due"), width: "7rem", align: "right", phone: "corner" },
 ];
 
 usePageMeta(() => ({ title: __("Dashboard") }));
@@ -83,13 +86,27 @@ function getFigures(
 </script>
 
 <template>
-	<PageHeader><PageHeaderTitle :title="__('Dashboard')" /></PageHeader>
+	<PageTop :title="__('Dashboard')">
+		<ActionButton
+			v-if="isPhone && can('create', 'WF Project')"
+			variant="solid"
+			icon="lucide-plus"
+			:label="__('New project')"
+			@click="isDialogOpen = true"
+		/>
+	</PageTop>
 
 	<ErrorState v-if="error" :error="error" @retry="reloadAll" />
-	<div v-else class="mx-auto max-w-[1400px] space-y-5 p-6" :aria-busy="loading">
+	<div
+		v-else
+		class="mx-auto max-w-[1400px] space-y-5 p-6 phone:space-y-4 phone:p-4"
+		:aria-busy="loading"
+	>
 		<div class="flex flex-wrap items-end justify-between gap-4 pb-1">
 			<div class="space-y-1">
-				<h1 class="text-[24px] font-semibold leading-8 tracking-[-0.02em] text-ink-gray-9">
+				<h1
+					class="text-[24px] phone:text-[20px] font-semibold leading-8 tracking-[-0.02em] text-ink-gray-9"
+				>
 					{{ getGreeting() }}, {{ session.boot?.user.full_name }}
 				</h1>
 				<p class="text-base text-ink-gray-5">
@@ -97,7 +114,7 @@ function getFigures(
 				</p>
 			</div>
 			<Button
-				v-if="can('create', 'WF Project')"
+				v-if="!isPhone && can('create', 'WF Project')"
 				variant="solid"
 				size="md"
 				icon-left="lucide-plus"
@@ -107,7 +124,7 @@ function getFigures(
 		</div>
 
 		<FigureGroup :title="__('Money')" :figures="money" large title-hidden>
-			<div class="border-t border-outline-gray-1 px-6 pb-4 pt-5">
+			<div class="border-t border-outline-gray-1 px-6 pb-4 pt-5 phone:px-4">
 				<h3 class="text-base-medium text-ink-gray-8">{{ __("Payments received") }}</h3>
 				<p class="mb-3 mt-1 text-base text-ink-gray-5">
 					{{ __("By month, last 12 months") }}
@@ -133,7 +150,7 @@ function getFigures(
 			<PanelCard :title="__('Tasks due soon')">
 				<RecordList
 					plain
-					class="-mx-3"
+					class="-mx-3 phone:-mx-4"
 					:columns="TASK_COLUMNS"
 					:rows="tasks"
 					:loading="loading"

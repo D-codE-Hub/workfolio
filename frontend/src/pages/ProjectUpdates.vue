@@ -19,7 +19,7 @@ const COLUMNS: Column[] = [
 	{ key: "update_title", label: __("Update"), width: "3fr" },
 	{ key: "task_title", label: __("Task"), width: "2fr" },
 	{ key: "client_visible", label: __("Visible to"), width: "5rem" },
-	{ key: "update_date", label: __("Date"), width: "6rem", align: "right" },
+	{ key: "update_date", label: __("Date"), width: "6rem", align: "right", phone: "corner" },
 ];
 
 const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(

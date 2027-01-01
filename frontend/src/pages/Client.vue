@@ -1,10 +1,12 @@
 <script setup lang="ts">
 /** One client: the projects, with the contact details beside them. */
-import { Breadcrumbs, Button, LoadingIndicator, PageHeader, usePageMeta } from "frappe-ui";
+import { LoadingIndicator, usePageMeta } from "frappe-ui";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
 import { readRecord } from "../api/records";
+import ActionButton from "../components/ActionButton.vue";
 import ErrorState from "../components/ErrorState.vue";
+import PageTop from "../components/PageTop.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useLoad } from "../composables/useLoad";
 import { EMPTY } from "../format";
@@ -39,38 +41,32 @@ usePageMeta(() => ({ title: title.value }));
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs
-			:items="[
-				{ label: __('Clients'), route: '/clients' },
-				{ label: title, route: `/clients/${encodeURIComponent(name)}` },
-			]"
-		/>
-		<div v-if="client" class="flex shrink-0 gap-2">
-			<Button
+	<PageTop :title="title" :parents="[{ label: __('Clients'), route: '/clients' }]">
+		<template v-if="client">
+			<ActionButton
 				v-if="can('write', 'WF Client')"
 				:label="__('Edit')"
-				icon-left="lucide-pencil"
+				icon="lucide-pencil"
 				@click="isDialogOpen = true"
 			/>
-			<Button
+			<ActionButton
 				v-if="canAddProject"
 				variant="solid"
-				icon-left="lucide-plus"
+				icon="lucide-plus"
 				:label="__('New project')"
 				@click="isProjectDialogOpen = true"
 			/>
-		</div>
-	</PageHeader>
+		</template>
+	</PageTop>
 
 	<ErrorState v-if="error" :error="error" @retry="reload" />
 	<div v-else-if="!client" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
+	<div v-else class="grid items-start gap-5 p-5 phone:p-4 lg:grid-cols-[minmax(0,1fr)_18rem]">
 		<ClientProjects ref="projects" :client="name" />
 
-		<aside class="card p-5 max-lg:order-first" :aria-label="__('Client details')">
+		<aside class="card p-5 phone:p-4 max-lg:order-first" :aria-label="__('Client details')">
 			<dl
 				class="grid gap-4 text-base text-ink-gray-8 max-lg:grid-cols-2 [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
 			>

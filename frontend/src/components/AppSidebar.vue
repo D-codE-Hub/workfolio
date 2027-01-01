@@ -1,27 +1,13 @@
 <script setup lang="ts">
 import { Sidebar, SidebarCollapseToggle, SidebarHeader, SidebarItem } from "frappe-ui";
 import { useRoute } from "vue-router";
-import { getScreens } from "../navigation";
-import { session, signOut } from "../session";
+import { getScreens, isScreenActive, USER_MENU } from "../navigation";
+import { session } from "../session";
 import { __ } from "../translate";
 
 const LOGO = "/assets/workfolio/images/workfolio-logo.svg";
 
 const route = useRoute();
-
-/** A record's page belongs to the screen that lists it. */
-function isActive(screen: string): boolean {
-	return route.path === screen || route.path.startsWith(`${screen}/`);
-}
-
-const userMenu = [
-	{
-		label: __("Open Desk"),
-		icon: "lucide-app-window",
-		onClick: () => window.location.assign("/desk/workfolio"),
-	},
-	{ label: __("Log out"), icon: "lucide-log-out", onClick: signOut },
-];
 </script>
 
 <template>
@@ -29,7 +15,7 @@ const userMenu = [
 		<SidebarHeader
 			title="Workfolio"
 			:subtitle="session.boot?.user.full_name"
-			:menu-items="userMenu"
+			:menu-items="USER_MENU"
 			:logo="LOGO"
 		/>
 		<div class="flex-1 space-y-1 overflow-y-auto px-2 pt-3">
@@ -39,7 +25,7 @@ const userMenu = [
 				:label="screen.label"
 				:icon="screen.icon"
 				:route="screen.route"
-				:active="isActive(screen.route)"
+				:active="isScreenActive(screen, route.path)"
 			/>
 		</div>
 		<SidebarCollapseToggle class="mx-2 mb-2" />

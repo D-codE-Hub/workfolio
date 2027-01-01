@@ -3,6 +3,7 @@
 import { computed, nextTick, ref, watch } from "vue";
 import type { DocType, ReportColumn, ReportResult, ReportRow } from "../api/types";
 import { EMPTY, formatDate, formatMoney, toPlainText } from "../format";
+import { isPhone } from "../composables/usePhone";
 import { PAGE_LENGTH } from "../pagination";
 import { __ } from "../translate";
 import StatusBadge from "./StatusBadge.vue";
@@ -17,6 +18,10 @@ const PATHS: Record<DocType, string> = {
 };
 const NUMBERS = ["Currency", "Int", "Percent"];
 const STATUSES = ["status", "task_status"];
+
+/** The first column stays in view while the others scroll sideways. */
+const FIXED_COLUMN =
+	"[&_tr>:first-child]:sticky [&_tr>:first-child]:left-0 [&_tr>:first-child]:max-w-36 [&_td:first-child]:bg-surface-base [&_th:first-child]:bg-surface-gray-1 print:[&_tr>:first-child]:static";
 
 const props = defineProps<{ report: ReportResult }>();
 
@@ -83,6 +88,7 @@ function getPath(row: ReportRow, { record_doctype, record_field }: ReportColumn)
 		>
 			<table
 				class="w-full border-collapse text-left text-base text-ink-gray-8 print:text-xs [&_td]:px-3 [&_td]:py-2 [&_th]:px-3 [&_th]:py-2 print:[&_td]:px-1 print:[&_th]:px-1"
+				:class="isPhone && FIXED_COLUMN"
 			>
 				<thead class="bg-surface-gray-1 text-ink-gray-6">
 					<tr>

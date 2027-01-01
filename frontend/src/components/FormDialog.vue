@@ -38,11 +38,16 @@ function close() {
 
 <template>
 	<Dialog :open="open" :title="title" :size="size ?? 'xl'" @update:open="close">
-		<div v-if="loading" class="flex justify-center py-16">
+		<div v-if="loading" class="flex justify-center py-16" data-form-dialog>
 			<LoadingIndicator class="size-5 text-ink-gray-5" />
 		</div>
-		<ErrorState v-else-if="loadError" :error="loadError" @retry="emit('retry')" />
-		<form v-else :id="formId" @submit.prevent="emit('save')">
+		<ErrorState
+			v-else-if="loadError"
+			data-form-dialog
+			:error="loadError"
+			@retry="emit('retry')"
+		/>
+		<form v-else :id="formId" data-form-dialog @submit.prevent="emit('save')">
 			<fieldset :disabled="readonly" class="min-w-0"><slot /></fieldset>
 			<ErrorMessage class="mt-4" :message="error as Error" />
 		</form>

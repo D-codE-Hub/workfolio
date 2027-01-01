@@ -1,14 +1,16 @@
 <script setup lang="ts">
-import { Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
+import { usePageMeta } from "frappe-ui";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { listProjects } from "../api/projects";
 import type { Filter } from "../api/records";
 import type { Project } from "../api/types";
+import ActionButton from "../components/ActionButton.vue";
 import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
 import ListFilters from "../components/ListFilters.vue";
 import MoneyText from "../components/MoneyText.vue";
+import PageTop from "../components/PageTop.vue";
 import ProgressCell from "../components/ProgressCell.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
@@ -38,7 +40,7 @@ const FILTERS = [{ key: "status", label: __("Status"), options: PROJECT_STATUSES
 const COLUMNS: Column[] = [
 	{ key: "project_name", label: __("Project"), width: "2fr" },
 	{ key: "client_name", label: __("Client"), width: "1.5fr" },
-	{ key: "status", label: __("Status"), width: "6rem" },
+	{ key: "status", label: __("Status"), width: "6rem", phone: "corner" },
 	{ key: "start_date", label: __("Start"), width: "6rem", wideOnly: true },
 	{ key: "expected_end_date", label: __("Expected end"), width: "6.5rem", wideOnly: true },
 	{ key: "project_cost", label: __("Cost"), width: "8rem", align: "right", wideOnly: true },
@@ -73,18 +75,17 @@ function loadPage(start: number, length: number) {
 </script>
 
 <template>
-	<PageHeader>
-		<PageHeaderTitle :title="__('Projects')" />
-		<Button
+	<PageTop :title="__('Projects')">
+		<ActionButton
 			v-if="can('create', 'WF Project')"
 			variant="solid"
-			icon-left="lucide-plus"
+			icon="lucide-plus"
 			:label="__('New project')"
 			@click="isDialogOpen = true"
 		/>
-	</PageHeader>
+	</PageTop>
 
-	<div class="space-y-4 p-5">
+	<div class="space-y-4 p-5 phone:p-4">
 		<ListFilters
 			v-model:search="search"
 			v-model:values="filters"

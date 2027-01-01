@@ -3,7 +3,9 @@
  * is for a filter of another kind. */
 import { Button, debounce, FormControl } from "frappe-ui";
 import { computed, ref, watch } from "vue";
+import { isPhone } from "../composables/usePhone";
 import { __ } from "../translate";
+import FilterToggle from "./FilterToggle.vue";
 
 export interface FilterField {
 	key: string;
@@ -25,9 +27,10 @@ watch(
 	debounce(() => (search.value = text.value), 300)
 );
 
-const isFiltered = computed(() =>
-	Boolean(search.value || Object.values(values.value).some(Boolean))
-);
+/** On a phone only. Elsewhere there is room for the filters. */
+const isOpen = ref(false);
+const count = computed(() => Object.values(values.value).filter(Boolean).length);
+const isFiltered = computed(() => Boolean(search.value || count.value));
 
 function getOptions(field: FilterField) {
 	const empty = { label: field.emptyLabel ?? __("{0}: all", [field.label]), value: "" };
@@ -50,7 +53,7 @@ function clear() {
 		<FormControl
 			v-model="text"
 			type="text"
-			class="w-64"
+			class="w-64 phone:w-auto phone:min-w-0 phone:flex-1"
 			:placeholder="placeholder"
 			:aria-label="placeholder"
 		>
@@ -58,17 +61,23 @@ function clear() {
 				<span class="lucide-search size-4 text-ink-gray-5" aria-hidden="true" />
 			</template>
 		</FormControl>
-		<!-- The width is on a wrapper, because a select puts its class on the inner button. -->
-		<div v-for="field in fields" :key="field.key" class="w-36">
-			<FormControl
-				type="select"
-				:aria-label="field.label"
-				:options="getOptions(field)"
-				:model-value="values[field.key]"
-				@update:model-value="setValue(field.key, $event)"
-			/>
+		<FilterToggle v-if="isPhone" v-model:open="isOpen" :count="count" />
+		<div
+			v-show="!isPhone || isOpen"
+			class="contents phone:grid phone:w-full phone:grid-cols-2 phone:gap-2"
+		>
+			<!-- The width is on a wrapper, because a select puts its class on the inner button. -->
+			<div v-for="field in fields" :key="field.key" class="w-36 phone:w-auto">
+				<FormControl
+					type="select"
+					:aria-label="field.label"
+					:options="getOptions(field)"
+					:model-value="values[field.key]"
+					@update:model-value="setValue(field.key, $event)"
+				/>
+			</div>
+			<slot />
+			<Button v-if="isFiltered" variant="ghost" :label="__('Clear')" @click="clear" />
 		</div>
-		<slot />
-		<Button v-if="isFiltered" variant="ghost" :label="__('Clear')" @click="clear" />
 	</div>
 </template>

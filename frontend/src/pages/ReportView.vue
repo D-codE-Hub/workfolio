@@ -1,18 +1,22 @@
 <script setup lang="ts">
 /** One report: its filters, its rows, and its export and print. The slot is for choosing another. */
-import { Button, LoadingIndicator, PageHeader, PageHeaderTitle } from "frappe-ui";
+import { Button, Dropdown, LoadingIndicator } from "frappe-ui";
 import { computed, ref } from "vue";
 import { readTitle } from "../api/records";
 import { getExportUrl, runReport } from "../api/reports";
 import EmptyState from "../components/EmptyState.vue";
 import ErrorState from "../components/ErrorState.vue";
+import PageTop from "../components/PageTop.vue";
 import ReportFilters from "../components/ReportFilters.vue";
 import ReportTable from "../components/ReportTable.vue";
 import { useListQuery } from "../composables/useListQuery";
 import { useLoad } from "../composables/useLoad";
+import { isPhone } from "../composables/usePhone";
 import { formatDate } from "../format";
 import type { Report } from "../reports";
 import { __ } from "../translate";
+
+const EXPORTS = ["Excel", "CSV"] as const;
 
 const props = defineProps<{ report: Report }>();
 
@@ -48,6 +52,16 @@ async function readTitles(): Promise<Record<string, string>> {
 	return Object.fromEntries(await Promise.all(entries));
 }
 
+const phoneActions = computed(() => [
+	...EXPORTS.map((type) => ({
+		label: __("Export as {0}", [type]),
+		icon: "lucide-download",
+		onClick: () =>
+			window.location.assign(getExportUrl(props.report.name, applied.value, type)),
+	})),
+	{ label: __("Print"), icon: "lucide-printer", onClick: () => table.value!.print() },
+]);
+
 /** For the printed page, where the filters themselves are hidden. */
 const description = computed(() =>
 	props.report.filters
@@ -62,11 +76,13 @@ const description = computed(() =>
 </script>
 
 <template>
-	<PageHeader>
-		<PageHeaderTitle :title="__('Reports')" />
-		<div v-if="result?.result.length" class="flex shrink-0 gap-2">
+	<PageTop :title="__('Reports')">
+		<Dropdown v-if="result?.result.length && isPhone" :options="phoneActions" align="end">
+			<Button icon="lucide-ellipsis-vertical" :label="__('Export or print')" />
+		</Dropdown>
+		<template v-else-if="result?.result.length">
 			<Button
-				v-for="type in (['Excel', 'CSV'] as const)"
+				v-for="type in EXPORTS"
 				:key="type"
 				:label="type"
 				icon-left="lucide-download"
@@ -74,10 +90,10 @@ const description = computed(() =>
 				:href="getExportUrl(report.name, applied, type)"
 			/>
 			<Button :label="__('Print')" icon-left="lucide-printer" @click="table!.print()" />
-		</div>
-	</PageHeader>
+		</template>
+	</PageTop>
 
-	<div class="space-y-4 px-5 py-4 print:p-0">
+	<div class="space-y-4 px-5 py-4 phone:px-4 print:p-0">
 		<slot />
 		<header class="hidden print:block">
 			<h1 class="text-xl-semibold text-ink-gray-9">{{ report.label }}</h1>

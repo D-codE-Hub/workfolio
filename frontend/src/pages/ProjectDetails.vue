@@ -31,7 +31,7 @@ const money = computed(() => {
 
 <template>
 	<aside
-		class="card space-y-6 p-5 text-base text-ink-gray-8 [&_dt]:text-ink-gray-5"
+		class="card space-y-6 p-5 phone:p-4 text-base text-ink-gray-8 [&_dt]:text-ink-gray-5"
 		:aria-label="__('Project details')"
 	>
 		<dl class="grid grid-cols-2 gap-4 md:max-lg:grid-cols-4 [&_dt]:mb-1">

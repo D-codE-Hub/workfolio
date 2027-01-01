@@ -2,6 +2,7 @@
 /** The pagination under every table: how many rows a page has, *Load more*, and how many of them are showing.
  * It looks like frappe-ui's `ListFooter`, which is still experimental and may change between releases. */
 import { Button, TabButtons } from "frappe-ui";
+import { isPhone } from "../composables/usePhone";
 import { PAGE_LENGTHS } from "../pagination";
 import { __ } from "../translate";
 
@@ -14,8 +15,16 @@ const OPTIONS = PAGE_LENGTHS.map((length) => ({ label: String(length), value: le
 
 <template>
 	<div class="flex items-center justify-between gap-2">
-		<TabButtons v-model="pageLength" :aria-label="__('Rows per page')" :options="OPTIONS" />
-		<div class="flex items-center gap-3">
+		<!-- On a phone, *Load more* is enough. -->
+		<TabButtons
+			v-if="!isPhone"
+			v-model="pageLength"
+			:aria-label="__('Rows per page')"
+			:options="OPTIONS"
+		/>
+		<div
+			class="flex items-center gap-3 phone:w-full phone:flex-row-reverse phone:justify-between"
+		>
 			<Button
 				v-if="shown < total"
 				:label="__('Load more')"

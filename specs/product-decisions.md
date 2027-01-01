@@ -115,3 +115,9 @@ one is confirmed or altered.
 | PD-48 | What do the month charts count? | The last 12 calendar months, this one included, and empty months as zero. Submitted payments by payment date, and completed tasks by completed date. Cancelled projects count, as in the figures *Received* and *Completed tasks* | Low | Confirmed 2027-01-01 |
 | PD-49 | Which projects are under *Most outstanding*? | The 5 that owe most, without cancelled ones (PD-19) and those that owe nothing | Low | Confirmed 2027-01-01 |
 | PD-50 | Which projects does the status chart count? | All of them, cancelled ones included, so the statuses add up to *Projects* | Low | Confirmed 2027-01-01 |
+
+## After Phase 11
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-51 | How does the frontend look on a phone? | Dashboard, Projects, Tasks and Payments are tabs at the bottom, and Clients, Reports, Desk and *Log out* are behind *More*. Lists are cards, filters open with a button, a project's details are a tab, and forms fill the screen. A tablet and a computer do not change | Low | Confirmed 2027-01-01 |

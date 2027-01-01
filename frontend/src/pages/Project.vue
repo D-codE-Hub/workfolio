@@ -1,10 +1,8 @@
 <script setup lang="ts">
 /** One project: its tasks, updates and payments, with the details and figures beside them (PD-30). */
 import {
-	Breadcrumbs,
 	Button,
 	LoadingIndicator,
-	PageHeader,
 	TabList,
 	TabPanel,
 	Tabs,
@@ -15,8 +13,11 @@ import { computed, ref } from "vue";
 import { useRoute, useRouter } from "vue-router";
 import type { DocType } from "../api/types";
 import { getProjectOverview } from "../api/workfolio";
+import ActionButton from "../components/ActionButton.vue";
 import ErrorState from "../components/ErrorState.vue";
+import PageTop from "../components/PageTop.vue";
 import { useLoad } from "../composables/useLoad";
+import { isPhone } from "../composables/usePhone";
 import { can } from "../session";
 import { __ } from "../translate";
 import PaymentDialog from "./PaymentDialog.vue";
@@ -59,6 +60,9 @@ const TABS: Tab[] = [
 	},
 ];
 
+/** On a phone the details are a tab too, so the lists do not start below them. */
+const DETAILS = "details";
+
 const props = defineProps<{ name: string }>();
 const route = useRoute();
 const router = useRouter();
@@ -84,7 +88,12 @@ const isPaymentDialogOpen = ref(false);
 const addedTasks = ref(0);
 
 /** In the address, so a reload or *Back* finds the same tab. */
-const tab = computed(() => TABS.find(({ value }) => value === route.query.tab) ?? TABS[0]);
+const tab = computed(() => {
+	if (isPhone.value && route.query.tab === DETAILS) return DETAILS;
+	return (TABS.find(({ value }) => value === route.query.tab) ?? TABS[0]).value;
+});
+/** The open tab's list. None while the details are open. */
+const list = computed(() => TABS.find(({ value }) => value === tab.value));
 
 function openTab(value: string | number) {
 	router.replace({ query: value === TABS[0].value ? {} : { tab: value } });
@@ -106,28 +115,33 @@ usePageMeta(() => ({ title: title.value }));
 </script>
 
 <template>
-	<PageHeader>
-		<Breadcrumbs
-			:items="[
-				{ label: __('Projects'), route: '/projects' },
-				{ label: title, route: `/projects/${encodeURIComponent(name)}` },
-			]"
-		/>
-		<Button
-			v-if="overview && can('write', 'WF Project')"
-			class="shrink-0"
-			:label="__('Edit')"
-			icon-left="lucide-pencil"
-			@click="isDialogOpen = true"
-		/>
-	</PageHeader>
+	<PageTop :title="title" :parents="[{ label: __('Projects'), route: '/projects' }]">
+		<template v-if="overview">
+			<ActionButton
+				v-if="can('write', 'WF Project')"
+				:label="__('Edit')"
+				icon="lucide-pencil"
+				@click="isDialogOpen = true"
+			/>
+			<ActionButton
+				v-if="isPhone && list && can('create', list.doctype)"
+				variant="solid"
+				icon="lucide-plus"
+				:label="list.create"
+				@click="create(list)"
+			/>
+		</template>
+	</PageTop>
 
 	<ErrorState v-if="error" :error="error" @retry="reload" />
 	<div v-else-if="!overview" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
-		<Tabs class="min-w-0" :model-value="tab.value" @update:model-value="openTab">
+	<div
+		v-else
+		class="grid items-start gap-5 p-5 phone:p-4 phone:pt-2 lg:grid-cols-[minmax(0,1fr)_20rem]"
+	>
+		<Tabs class="min-w-0" :model-value="tab" @update:model-value="openTab">
 			<div class="relative">
 				<TabList>
 					<TabTrigger
@@ -136,21 +150,30 @@ usePageMeta(() => ({ title: title.value }));
 						:value="value"
 						:label="label"
 					/>
+					<TabTrigger v-if="isPhone" :value="DETAILS" :label="__('Details')" />
 				</TabList>
 				<Button
-					v-if="can('create', tab.doctype)"
+					v-if="!isPhone && list && can('create', list.doctype)"
 					class="absolute right-0 top-0"
 					icon-left="lucide-plus"
-					:label="tab.create"
-					@click="create(tab)"
+					:label="list.create"
+					@click="create(list)"
 				/>
 			</div>
-			<TabPanel v-for="{ value, list } in TABS" :key="value" :value="value" class="pt-3">
-				<component :is="list" :key="addedTasks" :project="name" />
+			<TabPanel
+				v-for="{ value, list: records } in TABS"
+				:key="value"
+				:value="value"
+				class="pt-3"
+			>
+				<component :is="records" :key="addedTasks" :project="name" />
+			</TabPanel>
+			<TabPanel v-if="isPhone" :value="DETAILS" class="pt-3">
+				<ProjectDetails :overview="overview" />
 			</TabPanel>
 		</Tabs>
 
-		<ProjectDetails class="max-lg:order-first" :overview="overview" />
+		<ProjectDetails v-if="!isPhone" class="max-lg:order-first" :overview="overview" />
 	</div>
 
 	<ProjectDialog

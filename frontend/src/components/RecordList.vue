@@ -7,8 +7,10 @@ import { computed } from "vue";
 import { EMPTY } from "../format";
 import { PAGE_LENGTH } from "../pagination";
 import { __ } from "../translate";
+import { isPhone } from "../composables/usePhone";
 import EmptyState from "./EmptyState.vue";
 import ErrorState from "./ErrorState.vue";
+import RecordCards from "./RecordCards.vue";
 import TableFooter from "./TableFooter.vue";
 
 export interface Column {
@@ -19,6 +21,9 @@ export interface Column {
 	align?: "right";
 	/** Left out on a tablet. */
 	wideOnly?: boolean;
+	/** Where a phone shows it. If not said, the first column is the title, the others are details, and those
+	 * that are `wideOnly` are left out. */
+	phone?: "title" | "corner" | "detail" | "hidden";
 }
 
 const props = defineProps<{
@@ -61,9 +66,26 @@ function getText(row: Row, column: Column): string {
 </script>
 
 <template>
-	<div :class="!plain && 'card overflow-hidden p-2'" :aria-busy="loading">
+	<div :class="!plain && 'card overflow-hidden p-2 phone:p-0'" :aria-busy="loading">
+		<RecordCards
+			v-if="isPhone && (rows.length || isFirstLoad)"
+			:columns="columns"
+			:rows="rows"
+			:skeletons="SKELETON_ROWS"
+			@open="emit('open', $event)"
+		>
+			<template
+				v-for="column in columns"
+				:key="column.key"
+				#[`cell-${column.key}`]="{ row }"
+			>
+				<slot :name="`cell-${column.key}`" :row="row">
+					<span class="truncate">{{ getText(row, column) }}</span>
+				</slot>
+			</template>
+		</RecordCards>
 		<List
-			v-if="rows.length || isFirstLoad"
+			v-else-if="rows.length || isFirstLoad"
 			:columns="templates"
 			class="list-row-px-3 list-gap-4"
 		>
@@ -115,7 +137,7 @@ function getText(row: Row, column: Column): string {
 		<TableFooter
 			v-else-if="rows.length && total !== undefined"
 			v-model:page-length="pageLength"
-			class="border-t border-outline-gray-1 px-3 pb-1 pt-3"
+			class="border-t border-outline-gray-1 px-3 pb-1 pt-3 phone:px-4 phone:py-3"
 			:shown="rows.length"
 			:total="total"
 			:loading="loading"

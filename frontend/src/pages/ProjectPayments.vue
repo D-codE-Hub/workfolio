@@ -20,9 +20,9 @@ const router = useRouter();
 const COLUMNS: Column[] = [
 	{ key: "name", label: __("Payment"), width: "1fr" },
 	{ key: "payment_date", label: __("Date"), width: "6rem" },
-	{ key: "payment_mode", label: __("Mode"), width: "7rem", wideOnly: true },
+	{ key: "payment_mode", label: __("Mode"), width: "7rem", wideOnly: true, phone: "detail" },
 	{ key: "docstatus", label: __("Status"), width: "5.5rem" },
-	{ key: "amount", label: __("Amount"), width: "7rem", align: "right" },
+	{ key: "amount", label: __("Amount"), width: "7rem", align: "right", phone: "corner" },
 ];
 
 const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordList(

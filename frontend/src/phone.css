@@ -1,0 +1,65 @@
+/* On a phone: what a finger needs, and pages from edge to edge. `data-phone` is set by composables/usePhone.ts. */
+:root[data-phone] {
+	--touch: 2.5rem;
+	/* Messages stand above the tab bar. */
+	--toast-offset-bottom: 3.5rem;
+	-webkit-tap-highlight-color: transparent;
+}
+
+:root[data-phone] [data-slot="desktop-shell-content"] {
+	margin: 0;
+	border: 0;
+	border-radius: 0;
+	box-shadow: none;
+}
+
+/* frappe-ui's controls are 24 to 32 pixels high, which suits a mouse. */
+:root[data-phone] [data-slot="tab-trigger"],
+:root[data-phone]
+	:is(button, a, input, [role="combobox"]):is(.h-6, .h-7, .h-8, .min-h-7, .min-h-8) {
+	min-height: var(--touch);
+}
+
+:root[data-phone] :is(button, a):is(.w-6, .w-7, .w-8) {
+	min-width: var(--touch);
+}
+
+:root[data-phone] [data-slot="item"] {
+	min-height: 2.75rem;
+	align-content: center;
+}
+
+/* An iPhone zooms the page in when smaller text gets the focus. */
+:root[data-phone] :is(input, textarea, select, [contenteditable="true"]) {
+	font-size: 16px;
+}
+
+:root[data-phone] [data-slot="mobile-nav-item"][data-state="active"] {
+	--ink-gray-8: var(--brand);
+}
+
+/* A form fills the screen, and its buttons stay in view. Short questions remain small dialogs. */
+:root[data-phone] .dialog-scroll-container > :has([data-form-dialog]) {
+	min-height: 100%;
+	padding: 0;
+}
+
+:root[data-phone] .dialog-content:has([data-form-dialog]) {
+	display: flex;
+	flex-direction: column;
+	max-width: none;
+	height: 100dvh;
+	margin: 0;
+	overflow-y: auto;
+	border-radius: 0;
+}
+
+:root[data-phone] .dialog-content:has([data-form-dialog]) > [data-slot="actions"] {
+	position: sticky;
+	bottom: 0;
+	z-index: 1;
+	margin-top: auto;
+	padding-block: 0.75rem;
+	border-top: 1px solid var(--outline-gray-1);
+	background: var(--surface-elevation-1);
+}
