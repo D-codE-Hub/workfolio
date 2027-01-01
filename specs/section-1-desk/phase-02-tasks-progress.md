@@ -1,6 +1,6 @@
 # Phase 2 — Tasks and progress
 
-> **Size:** M · **Depends on:** 1 · **Decisions:** PD-6 to PD-10
+> **Size:** M · **Depends on:** 1 · **Decisions:** PD-6 to PD-10, PD-27
 
 ## Goal
 
@@ -26,7 +26,7 @@ A WF User runs a project's tasks from start to finish, and the project shows its
 
 ### 2.2 — Task form and list
 
-- List: title, project, priority, status, due date. Filters: project, status, priority. Overdue tasks stand out.
+- List: title, project, priority, status, due date. Filters: project, status, priority. Overdue tasks stand out (PD-27).
 - *Mark Complete* button. It sets the status and saves. The controller does the rest.
 - The project form links to its tasks and creates one with the project filled in.
 - Add Tasks to the workspace and sidebar, and permission rows to TM-X1.

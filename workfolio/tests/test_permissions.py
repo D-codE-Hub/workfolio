@@ -5,7 +5,7 @@ from frappe.api.v1 import delete_doc
 from frappe.tests import IntegrationTestCase
 
 from workfolio.services.permissions import MANAGER, ROLES, USER
-from workfolio.tests.factories import make_client, make_project, make_user
+from workfolio.tests.factories import make_client, make_project, make_task, make_user
 
 OUTSIDER = "Desk User"
 ACTIONS = ("create", "read", "write", "delete")
@@ -13,8 +13,9 @@ EDIT = {"create", "read", "write"}
 ALLOWED = {
 	"WF Client": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Project": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
+	"WF Task": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 }
-FACTORIES = {"WF Client": make_client, "WF Project": make_project}
+FACTORIES = {"WF Client": make_client, "WF Project": make_project, "WF Task": make_task}
 
 
 class TestPermissions(IntegrationTestCase):

@@ -8,7 +8,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 |---|---|---|---|---|---|
 | 0 Foundation | ☑0A ☑0B | Done (CI) | 13 | 2027-01-01 | On `entrova.com`. TM-S1: migrated twice by hand in each section, comparing a checksum of every table. No schema changed, and no other app lost or gained a record. **(B)** 0.4: a WF User and a WF Manager see the workspace and app entry, a user without a WF role sees neither |
 | 1 Clients and projects | ☑1A ☑1B | Done (CI) | 32 | 2027-01-01 | **(B)** All five demo steps pass in Desk: 1, 2, 3 and 5 as WF User, 4 as WF Manager. In step 4 the refusal comes after *Delete All* is pressed, see 1.3 under Departures |
-| 2 Tasks and progress | ☐2A ☐2B | Not started | – | – | |
+| 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☐3A ☐3B | Not started | – | – | |
 | 4 Payments | ☐4A ☐4B | Not started | – | – | |
 | 5 Reports, dashboard and gate | ☐5A ☐5B ☐5C ☐5D | Not started | – | – | |

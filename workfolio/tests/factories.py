@@ -15,6 +15,24 @@ def make_project(project_name: str = "Test Project", **values) -> Document:
 	return frappe.get_doc({"doctype": "WF Project", "project_name": project_name, **values}).insert()
 
 
+def make_task(task_title: str = "Test Task", **values) -> Document:
+	"""Makes a project too, unless one is given."""
+	if "project" not in values:
+		values["project"] = make_project().name
+	return frappe.get_doc({"doctype": "WF Task", "task_title": task_title, **values}).insert()
+
+
+def make_tasks(project: str, statuses: dict[str, int]) -> None:
+	"""Makes many tasks at once, given how many of each status. Skips the controller, for speed."""
+	rows = [
+		(frappe.generate_hash(), f"{status} {number}", project, status)
+		for status, count in statuses.items()
+		for number in range(count)
+	]
+	if rows:
+		frappe.db.bulk_insert("WF Task", ["name", "task_title", "project", "status"], rows)
+
+
 def make_user(role: str) -> str:
 	email = f"wf-test-{frappe.scrub(role)}@example.com"
 	user = frappe.get_doc(

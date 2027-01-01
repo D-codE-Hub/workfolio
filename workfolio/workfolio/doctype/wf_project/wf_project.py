@@ -3,9 +3,14 @@ from frappe import _
 from frappe.model.document import Document
 
 from workfolio.services.deletion import refuse_delete_all
+from workfolio.services.summary import get_summaries
 
 
 class WFProject(Document):
+	def onload(self):
+		"""Desk checks that the user may read the project before it calls this."""
+		self.set_onload("summary", get_summaries([self.name])[self.name])
+
 	def validate(self):
 		self.validate_client_is_active()
 		self.validate_from_to_dates("start_date", "expected_end_date")

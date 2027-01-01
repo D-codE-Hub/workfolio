@@ -27,11 +27,12 @@ one is confirmed or altered.
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
-| PD-6 | What does a cancelled task mean? | Work that will not be done. It is left out of both progress counts and can be reopened | Low | Proposed |
-| PD-7 | How is reopening recorded? | The server adds an internal Task Update with the old completion date and a reason. The *Reopen* button asks for the reason. A plain status change gets a standard one | Low | Proposed |
-| PD-8 | How is progress rounded? | Down, to one decimal. 100% appears only when every counted task is complete | Low | Proposed |
-| PD-9 | May tasks be added to a completed or cancelled project? | Yes. The status is manual and does not lock the project | Low | Proposed |
-| PD-10 | May the Completed Date be edited? | Yes, while the task is Completed, and not to a future date | Low | Proposed |
+| PD-6 | What does a cancelled task mean? | Work that will not be done. It is left out of both progress counts and can be reopened | Low | Confirmed 2027-01-01 |
+| PD-7 | How is reopening recorded? | The server adds an internal Task Update with the old completion date and a reason. The *Reopen* button asks for the reason. A plain status change gets a standard one | Low | Confirmed 2027-01-01 |
+| PD-8 | How is progress rounded? | Down, to one decimal. 100% appears only when every counted task is complete | Low | Confirmed 2027-01-01 |
+| PD-9 | May tasks be added to a completed or cancelled project? | Yes. The status is manual and does not lock the project | Low | Confirmed 2027-01-01 |
+| PD-10 | May the Completed Date be edited? | Yes, while the task is Completed, and not to a future date. It may be before the Start Date | Low | Confirmed 2027-01-01 |
+| PD-27 | Which tasks stand out as overdue in the task list? | Any past its Due Date that is not Completed or Cancelled, whatever its project's status | Low | Confirmed 2027-01-01 |
 
 ## Before Phase 3
 

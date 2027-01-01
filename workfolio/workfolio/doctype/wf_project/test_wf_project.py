@@ -2,7 +2,7 @@ import frappe
 from frappe.exceptions import InvalidDates, LinkExistsError, MandatoryError, NonNegativeError
 from frappe.tests import IntegrationTestCase
 
-from workfolio.tests.factories import make_client, make_project
+from workfolio.tests.factories import make_client, make_project, make_task
 
 
 class TestWFProject(IntegrationTestCase):
@@ -67,3 +67,9 @@ class TestWFProject(IntegrationTestCase):
 		free = make_client()
 		free.delete()
 		self.assertFalse(frappe.db.exists("WF Client", free.name))
+
+	def test_project_with_a_task_cannot_be_deleted(self):
+		"""TM-P6: a project with a task cannot be deleted, and the message names the task."""
+		task = make_task()
+		with self.assertRaisesRegex(LinkExistsError, task.name):
+			frappe.delete_doc("WF Project", task.project)

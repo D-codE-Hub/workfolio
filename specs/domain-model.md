@@ -79,7 +79,7 @@ The form also shows a read-only summary (§5). It is loaded with the form and is
 | `task_title` | Data | Yes | Title field |
 | `project` | Link → WF Project | Yes | Indexed |
 | `priority` | Select | Yes | Low, Medium (default), High, Urgent |
-| `status` | Select | Yes | §4.1 |
+| `status` | Select | Yes | To Do (default), In Progress, On Hold, Completed, Cancelled. §4.1 |
 | `start_date`, `due_date` | Date | | |
 | `completed_date` | Date | | Shown when Completed |
 | `description` | Text Editor | | |
