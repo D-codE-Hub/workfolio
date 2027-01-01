@@ -1,0 +1,62 @@
+# Product decisions (PD)
+
+Rules the requirement document leaves open or states two ways. Each has a proposed default, so work can start.
+Confirmed rows were decided by the owner on the date shown. The rest are Proposed. Change the status here when
+one is confirmed or altered.
+
+"Cost to change" is the cost after the phase is built.
+
+## Before Phase 0
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-25 | Which existing site is Workfolio installed on? | No new site is created. **The owner names the site.** | Medium: data must be moved | **Open** |
+
+## Before Phase 1
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-1 | What prefix avoids name conflicts? | `WF` on every global name, `WF-` on naming series | **High**: renames tables and roles | Confirmed 2027-01-01 |
+| PD-2 | How are clients identified? | By number (`WF-CLI-0001`), with the client name shown everywhere. Two clients may share a name | Medium | Proposed |
+| PD-3 | May a project's client change? | Yes, until it has a payment of any status. After that, no | Low | Proposed |
+| PD-4 | Who may see money? | Everyone with a Workfolio role. Cost, payments and money columns are never restricted | Low | Confirmed 2027-01-01 |
+| PD-5 | Which roles are there, and how do they differ? | `WF Manager` and `WF User`. They do the same work. Only the Manager deletes, and only records nothing links to | Low | Two roles: confirmed 2027-01-01. The delete rule: Proposed |
+
+## Before Phase 2
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-6 | What does a cancelled task mean? | Work that will not be done. It is left out of both progress counts and can be reopened | Low | Proposed |
+| PD-7 | How is reopening recorded? | The server adds an internal Task Update with the old completion date and a reason. The *Reopen* button asks for the reason. A plain status change gets a standard one | Low | Proposed |
+| PD-8 | How is progress rounded? | Down, to one decimal. 100% appears only when every counted task is complete | Low | Proposed |
+| PD-9 | May tasks be added to a completed or cancelled project? | Yes. The status is manual and does not lock the project | Low | Proposed |
+| PD-10 | May the Completed Date be edited? | Yes, while the task is Completed, and not to a future date | Low | Proposed |
+
+## Before Phase 3
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-11 | Is a new update client-visible by default? | No. Someone must tick it, so a forgotten box hides work and never leaks it | Low | Proposed |
+| PD-12 | What from an update reaches the client? | Date, title, work summary, step descriptions and attachment file names. Never technical notes, step remarks, task remarks, or client and project notes | Low | Proposed |
+| PD-13 | Are attachments included in the report? | File names only. Images placed inside the work summary do print. Files stay private, so they are sent separately | Medium | Proposed |
+| PD-14 | May an update be edited later? | Yes, with changes tracked. Its date cannot be in the future, and its task cannot change | Low | Proposed |
+
+## Before Phase 4
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-15 | Who submits, cancels and amends payments? | Both roles | Low | Confirmed 2027-01-01 |
+| PD-16 | May a payment date be in the future? | No. A payment is money already received | Low | Proposed |
+| PD-17 | May payments be recorded on a completed or cancelled project? | Yes | Low | Proposed |
+| PD-18 | May cancelled payments be deleted? | No. Only a draft can be deleted | Low | Proposed |
+
+## Before Phase 5
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-19 | Do cancelled projects count in dashboard money? | They are left out of total value, outstanding and credit. Money received always counts | Low | Proposed |
+| PD-20 | Do overpaid projects reduce total outstanding? | No. Outstanding and credit are added up separately, so one client's credit never hides another's debt | Low | Proposed |
+| PD-21 | What is an "active" project? | Status In Progress | Low | Proposed |
+| PD-22 | What is a "pending" task, and "due soon"? | Pending: To Do, In Progress or On Hold, in a project that is not cancelled. Due soon: a pending task that is overdue or due within 7 days | Low | Proposed |
+| PD-23 | What does the Project Summary date range filter? | Start Date. Projects without one are left out while the filter is set | Low | Proposed |
+| PD-24 | Does the client-facing project report show money? | No. Cost and payments are shared separately | Low | Proposed |
