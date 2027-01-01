@@ -20,23 +20,28 @@ const { filters } = useListQuery(props.report.filters.map(({ key }) => key));
 const applied = computed(() =>
 	Object.fromEntries(Object.entries(filters.value).filter(([, value]) => value))
 );
-const key = () => JSON.stringify(applied.value);
+/** The chosen records, whose titles are read apart from the report. */
+const chosen = computed(() =>
+	props.report.filters.filter(({ doctype, key }) => doctype && applied.value[key])
+);
 
 const {
 	data: result,
 	error,
 	reload,
-} = useLoad(() => runReport(props.report.name, applied.value), key);
-const { data: titles } = useLoad(readTitles, key);
+} = useLoad(
+	() => runReport(props.report.name, applied.value),
+	() => JSON.stringify(applied.value)
+);
+const { data: titles } = useLoad(readTitles, () =>
+	JSON.stringify(chosen.value.map(({ key }) => applied.value[key]))
+);
 
 const table = ref<InstanceType<typeof ReportTable> | null>(null);
 
 /** The address holds only the numbers of the chosen records. */
 async function readTitles(): Promise<Record<string, string>> {
-	const chosen = props.report.filters.filter(
-		({ doctype, key }) => doctype && applied.value[key]
-	);
-	const entries = chosen.map(async ({ doctype, key }) => [
+	const entries = chosen.value.map(async ({ doctype, key }) => [
 		key,
 		await readTitle(doctype!, applied.value[key]),
 	]);

@@ -37,9 +37,9 @@ afterEach(() => {
 });
 enableAutoUnmount(afterEach);
 
-/** The answers a page needs for one payment: the record, its names, and its amendment. */
-const read = (payment: object, amendment: object[] = []) =>
-	[payment, NAMES, amendment].map(answer);
+/** The answers a page needs for one payment: the record, its names, and the amendment of a cancelled one. */
+const read = (payment: typeof DRAFT, amendment: object[] = []) =>
+	[payment, NAMES, ...(payment.docstatus === 2 ? [amendment] : [])].map(answer);
 
 /** In the provider, which shows the questions that `dialog` asks. */
 function open() {
@@ -55,10 +55,10 @@ it("submits after a question that names the amount and project (TM-Y4)", async (
 	for (const text of ["Website", "Acme", "REF-1", "Draft"]) expect(page.text()).toContain(text);
 	await press("Submit");
 	expect(getQuestion()!.textContent).toContain("₹30,000.00 for Website");
-	expect(sent).toHaveLength(3);
+	expect(sent).toHaveLength(2);
 	await press("Submit");
-	expect(sent[3].url).toContain("frappe.client.submit");
-	expect(sent[3].body.doc).toEqual({ ...DRAFT, doctype: "WF Payment" });
+	expect(sent[2].url).toContain("frappe.client.submit");
+	expect(sent[2].body.doc).toEqual({ ...DRAFT, doctype: "WF Payment" });
 	expect(page.text()).toContain("Submitted");
 	expect(findButton("Edit")).toBeUndefined();
 });
@@ -69,8 +69,8 @@ it("cancels after a question, and then offers to amend", async () => {
 	await press("Cancel payment");
 	expect(getQuestion()!.textContent).toContain("₹30,000.00 for Website");
 	await press("Cancel payment");
-	expect(sent[3].url).toContain("frappe.client.cancel");
-	expect(sent[3].body).toEqual({ doctype: "WF Payment", name: DRAFT.name });
+	expect(sent[2].url).toContain("frappe.client.cancel");
+	expect(sent[2].body).toEqual({ doctype: "WF Payment", name: DRAFT.name });
 	expect(findButton("Amend")).toBeDefined();
 });
 

@@ -1,10 +1,13 @@
 """Speed at a size this team will not reach for years. Nothing is committed, so no sample data stays."""
 
 from datetime import timedelta
+from functools import partial
 from time import perf_counter
 
 import frappe
+from frappe.client import get_list
 from frappe.desk.query_report import run
+from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate, now_datetime, today
 
@@ -41,11 +44,52 @@ class TestVolume(IntegrationTestCase):
 		with self.set_user(self.user):
 			for name, call in calls.items():
 				with self.subTest(call=name):
-					start = perf_counter()
-					call()
-					seconds = perf_counter() - start
-					print(f"   {name}: {seconds:.2f}s")
-					self.assertLess(seconds, LIMIT_SECONDS)
+					self.assert_in_time(name, call)
+
+	def test_the_lists_of_the_frontend_answer_in_time(self):
+		"""TM-R8, slice 10.2: the first page of each list, and the same with a search."""
+		title, names = "project.project_name", ["name", "project.project_name as project_name"]
+		due = {"IFNULL": ["due_date", "'9999-12-31'"], "as": "due_order"}
+		latest = "payment_date desc, creation desc, name desc"
+		lists = {
+			"clients": ("WF Client", ["name"], ["client_name", "company_name"], "client_name asc, name asc"),
+			"projects": (
+				"WF Project",
+				["name", "client.client_name as client_name"],
+				["project_name", "client.client_name"],
+				"creation desc, name desc",
+			),
+			"tasks": (
+				"WF Task",
+				[*names, due],
+				["task_title", title],
+				"due_order asc, creation desc, name desc",
+			),
+			"payments": (
+				"WF Payment",
+				[*names, "client.client_name as client_name"],
+				["name", title, "client.client_name", "transaction_reference"],
+				latest,
+			),
+		}
+		with self.set_user(self.user):
+			for name, (doctype, fields, searched, order) in lists.items():
+				for text in ("", "9"):
+					search = [[field, "like", f"%{text}%"] for field in searched] if text else None
+					with self.subTest(list=name, search=text):
+						query = {"fields": fields, "or_filters": search, "order_by": order}
+						self.assert_in_time(
+							f"{name} {text and 'search'}",
+							partial(get_list, doctype, **query, limit_page_length=21),
+						)
+			self.assert_in_time("link search", lambda: search_link("WF Task", "9", filters={}))
+
+	def assert_in_time(self, name: str, call) -> None:
+		start = perf_counter()
+		call()
+		seconds = perf_counter() - start
+		print(f"   {name}: {seconds:.2f}s")
+		self.assertLess(seconds, LIMIT_SECONDS)
 
 	def test_the_reports_hold_all_of_it(self):
 		"""TM-R8: guards the timing above, which an empty report would pass."""

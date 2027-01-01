@@ -150,20 +150,6 @@ export interface ProjectOverview {
 	>[];
 }
 
-/** The only response that may be shown to a client (INV-9). */
-export interface TaskReport {
-	client: { client_name: string; company_name: string | null };
-	project: { project_name: string };
-	task: Pick<Task, "name" | "task_title" | "status" | "completed_date">;
-	updates: {
-		update_date: string;
-		update_title: string;
-		work_summary: string;
-		steps: string[];
-		attachments: string[];
-	}[];
-}
-
 export interface Attachment {
 	name: string;
 	file_name: string;

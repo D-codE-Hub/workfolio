@@ -50,7 +50,7 @@ export function listPayments(
 }
 
 export async function readPayment(name: string): Promise<PaymentDetails> {
-	const [payment, [names], [amendment]] = await Promise.all([
+	const [payment, [names]] = await Promise.all([
 		readRecord("WF Payment", name),
 		listRecords<{ project_name: string; client_name: string }>("WF Payment", {
 			fields: [
@@ -60,13 +60,19 @@ export async function readPayment(name: string): Promise<PaymentDetails> {
 			filters: [["name", "=", name]],
 			length: 1,
 		}),
-		listRecords<{ name: string }>("WF Payment", {
-			fields: ["name"],
-			filters: [["amended_from", "=", name]],
-			length: 1,
-		}),
 	]);
-	return { payment, ...names, amendment: amendment?.name ?? null };
+	// Only a cancelled payment can have one.
+	const amendment = payment.docstatus === 2 ? await readAmendment(name) : null;
+	return { payment, ...names, amendment };
+}
+
+async function readAmendment(name: string): Promise<string | null> {
+	const [row] = await listRecords<{ name: string }>("WF Payment", {
+		fields: ["name"],
+		filters: [["amended_from", "=", name]],
+		length: 1,
+	});
+	return row?.name ?? null;
 }
 
 /** The client a payment for this project will get. The server sets it (INV-7). */

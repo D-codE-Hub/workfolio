@@ -37,10 +37,6 @@ export function listRecords<Row>(
 	});
 }
 
-export function countRecords(doctype: DocType, filters: Filter[] = []): Promise<number> {
-	return get<number>("frappe.client.get_count", { doctype, filters });
-}
-
 /** A POST, because the browser would keep the answer to a GET and miss a record made since. */
 export function searchLink(
 	doctype: DocType,

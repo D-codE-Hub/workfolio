@@ -1,15 +1,20 @@
 """Who may do what (domain model §7). Each phase adds its DocTypes to the table."""
 
+from functools import partial
+
 import frappe
 from frappe.api.v1 import delete_doc
-from frappe.client import cancel, insert, submit
+from frappe.client import cancel, delete, get, get_count, get_list, insert, set_value, submit
 from frappe.desk.form.load import run_onload
+from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
+from frappe.utils.print_format import download_pdf
 
 from workfolio.services.permissions import MANAGER, ROLES, USER
 from workfolio.tests.factories import (
 	amendment_of,
 	make_client,
+	make_file,
 	make_payment,
 	make_project,
 	make_task,
@@ -101,6 +106,39 @@ class TestPermissions(IntegrationTestCase):
 				amendment = insert(amendment_of(payment.name).as_dict())
 				self.assertEqual(amendment.amended_from, payment.name)
 				self.assertEqual(submit(amendment).docstatus, 1)
+
+	def test_others_are_refused_every_standard_method(self):
+		"""TM-X2: by the functions the frontend calls, with the exact number of each record."""
+		update = make_update(steps=[{"description": "Secret step"}])
+		file = make_file(update.name)
+		records = {"WF Task Update": update.name, "WF Task": update.task, "WF Project": update.project}
+		records["WF Client"] = frappe.db.get_value("WF Project", update.project, "client")
+		records["WF Payment"] = make_payment(project=update.project).name
+		payment = frappe.get_doc("WF Payment", records["WF Payment"]).as_dict()
+		calls = {
+			"file": lambda: delete("File", file.name),
+			"submit": lambda: submit(payment),
+			"cancel": lambda: cancel("WF Payment", payment.name),
+			"steps": lambda: get_list("WF Task Update Step", parent="WF Task Update"),
+			"task pdf": lambda: download_pdf("WF Task", update.task, "WF Task Completion"),
+			"project pdf": lambda: download_pdf("WF Project", update.project, "WF Project Progress"),
+		}
+		for doctype, name in records.items():
+			copy = frappe.copy_doc(frappe.get_doc(doctype, name)).as_dict()
+			calls |= {
+				f"list {doctype}": partial(get_list, doctype),
+				f"count {doctype}": partial(get_count, doctype),
+				f"search {doctype}": partial(search_link, doctype, ""),
+				f"read {doctype}": partial(get, doctype, name),
+				f"create {doctype}": partial(insert, copy),
+				f"update {doctype}": partial(set_value, doctype, name, {"notes": "Changed"}),
+				f"delete {doctype}": partial(delete, doctype, name),
+			}
+		for user in ("Guest", self.users[OUTSIDER]):
+			for name, call in calls.items():
+				with self.subTest(user=user, call=name), self.set_user(user):
+					with self.assertRaises(frappe.PermissionError):
+						call()
 
 	def test_only_the_manager_deletes(self):
 		"""TM-X5: the function behind REST's DELETE refuses a WF User."""

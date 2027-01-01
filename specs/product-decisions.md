@@ -98,3 +98,11 @@ one is confirmed or altered.
 | PD-41 | How is a new payment saved? | As a draft, which then opens. *Submit* is a second step, and its question names the amount and project | Low | Confirmed 2027-01-01 |
 | PD-42 | Which totals stand above the payment list? | Received, outstanding and credit of all projects, as on the dashboard, or of the project the list is filtered by. Other filters do not change them | Low | Confirmed 2027-01-01 |
 | PD-43 | How is a report printed in the frontend? | With the browser's print window, which also saves a PDF. Excel and CSV are exported by Frappe | Low | Confirmed 2027-01-01 |
+
+## Before Phase 10
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-44 | What does the Workfolio icon on the apps screen open from 2.0.0? | The frontend, at `/workfolio`. Desk stays supported at `/desk/workfolio`. This ends PD-32 | Low | Confirmed 2027-01-01 |
+| PD-45 | Where are a clean install and the upgrade from 1.0.0 tested? | In CI, on a site that is thrown away. No new site is created on this machine, as PD-25 says | Low | Confirmed 2027-01-01 |
+| PD-46 | What do the release screenshots show? | Invented sample records on the site of PD-25. They stay, because submitted payments cannot be deleted | Low | Confirmed 2027-01-01 |

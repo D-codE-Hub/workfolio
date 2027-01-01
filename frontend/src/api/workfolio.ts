@@ -1,12 +1,6 @@
 /** Workfolio's own functions (specs/api-contract.md, Custom functions). */
 import { get, post } from "./request";
-import type {
-	DashboardSummary,
-	ProjectFigures,
-	ProjectOverview,
-	TaskReport,
-	TaskStatus,
-} from "./types";
+import type { DashboardSummary, ProjectFigures, ProjectOverview, TaskStatus } from "./types";
 
 export function getDashboard(): Promise<DashboardSummary> {
 	return get("workfolio.api.dashboard.get_summary");
@@ -27,8 +21,4 @@ export function reopenTask(
 	reason: string
 ): Promise<{ name: string; status: TaskStatus }> {
 	return post("workfolio.api.task.reopen", { task, reason });
-}
-
-export function getTaskReport(task: string): Promise<TaskReport> {
-	return get("workfolio.api.report.get_task_report", { task });
 }

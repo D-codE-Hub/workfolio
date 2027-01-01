@@ -1,5 +1,6 @@
-import { enableAutoUnmount } from "@vue/test-utils";
+import { enableAutoUnmount, flushPromises } from "@vue/test-utils";
 import { afterEach, beforeEach, expect, it, vi } from "vitest";
+import ReportFilters from "../components/ReportFilters.vue";
 import { setBoot } from "../session";
 import { makeBoot } from "../test/boot";
 import { answer, findButton, openPage, press, readQuery, refusal } from "../test/page";
@@ -64,6 +65,19 @@ it("runs, exports and describes the report with the filters in the address", asy
 	expect(query.get("report_name")).toBe("WF Project Payment Summary");
 	expect(query.get("file_format_type")).toBe("Excel");
 	expect(JSON.parse(query.get("filters")!)).toEqual(filters);
+});
+
+it("reads the names of the chosen records once, whatever else is filtered", async () => {
+	const sent = serve(answer(PAYMENTS), answer([{ client_name: "Acme" }]), answer(PAYMENTS));
+	const { page } = await open("project-payments", "?client=WF-CLI-0001");
+	page.getComponent(ReportFilters).vm.$emit("update:modelValue", {
+		client: "WF-CLI-0001",
+		status: "Completed",
+	});
+	await flushPromises();
+	expect(sent).toHaveLength(3);
+	expect(sent[2].body.filters).toEqual({ client: "WF-CLI-0001", status: "Completed" });
+	expect(page.get("h1").element.parentElement!.textContent).toContain("Client: Acme");
 });
 
 it("shows a long report in part, and prints all of it", async () => {
