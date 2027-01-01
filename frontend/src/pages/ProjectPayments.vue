@@ -30,7 +30,7 @@ const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordL
 		listPage<Row>("WF Payment", {
 			fields: ["name", "payment_date", "payment_mode", "docstatus", "amount"],
 			filters: [["project", "=", props.project]],
-			orderBy: "payment_date desc, creation desc, name desc",
+			orderBy: ["payment_date desc", "creation desc", "name desc"],
 			start,
 			length,
 		}),

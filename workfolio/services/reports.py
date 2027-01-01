@@ -3,6 +3,7 @@
 import frappe
 from frappe import _
 
+from workfolio.services.sorting import sort_by
 from workfolio.services.summary import get_summaries
 
 
@@ -58,7 +59,7 @@ def money_columns() -> list[dict]:
 	]
 
 
-def project_rows(filters: list[list], order_by: str) -> list[dict]:
+def project_rows(filters: list[list], *order: str) -> list[dict]:
 	"""The projects the user may read, each with its figures."""
 	projects = frappe.get_list(
 		"WF Project",
@@ -73,7 +74,7 @@ def project_rows(filters: list[list], order_by: str) -> list[dict]:
 			"expected_end_date",
 			"project_cost",
 		],
-		order_by=order_by,
+		order_by=sort_by("WF Project", *order),
 		limit=0,
 	)
 	summaries = get_summaries([row.project for row in projects])

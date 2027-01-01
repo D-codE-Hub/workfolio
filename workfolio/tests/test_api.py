@@ -15,6 +15,7 @@ from frappe.utils import add_days, today
 from workfolio.api import dashboard, project, report, session, task
 from workfolio.services.dashboard import LIST_LENGTH
 from workfolio.services.permissions import ROLES, USER
+from workfolio.services.sorting import sort_by
 from workfolio.tests.factories import (
 	make_client,
 	make_file,
@@ -296,16 +297,18 @@ class TestOtherResponses(FrappeTestCase):
 		)
 
 	def test_tasks_without_a_due_date_come_last(self):
-		"""TM-F5: the task list of the frontend, ordered by a value that standard `get_list` computes."""
+		"""TM-F5: the task list of the frontend, with the title of its project."""
 		project = make_project().name
 		due = [None, add_days(today(), 3), today()]
 		undated, later, sooner = (make_task(project=project, due_date=date).name for date in due)
 		with self.set_user(self.user):
 			rows = get_list(
 				"WF Task",
-				fields=["name", "ifnull(due_date, '9999-12-31') as due_order"],
+				fields=["name", "project.project_name as project_name"],
 				filters=[["project", "=", project]],
-				order_by="due_order asc, creation desc, name desc",
+				order_by=sort_by(
+					"WF Task", "due_date is null asc", "due_date asc", "creation desc", "name desc"
+				),
 			)
 		self.assertEqual([row.name for row in rows], [sooner, later, undated])
 

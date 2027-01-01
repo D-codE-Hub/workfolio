@@ -51,7 +51,7 @@ export async function listPayments(
 				client: "WF Client",
 			})
 			: undefined,
-		orderBy: "payment_date desc, creation desc, name desc",
+		orderBy: ["payment_date desc", "creation desc", "name desc"],
 		start,
 		length,
 	});

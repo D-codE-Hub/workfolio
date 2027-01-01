@@ -14,7 +14,8 @@ def execute(filters: dict) -> tuple[list[dict], list[dict]]:
 	"""Projects of one client are together. Frappe adds the total row."""
 	rows = project_rows(
 		conditions(filters, {"client": "client", "project": "name", "status": "status"}),
-		"client asc, creation asc",
+		"client asc",
+		"creation asc",
 	)
 	return get_columns(), rows
 

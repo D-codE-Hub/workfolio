@@ -14,6 +14,7 @@ from frappe.utils import getdate, now_datetime, today
 from workfolio.api.dashboard import get_card, get_charts, get_summary
 from workfolio.api.project import get_overview, get_summaries
 from workfolio.services.permissions import USER
+from workfolio.services.sorting import sort_by
 from workfolio.tests.factories import make_client, make_user
 
 PROJECTS, TASKS, PAYMENTS, UPDATES = 500, 10_000, 2_000, 5_000
@@ -50,24 +51,29 @@ class TestVolume(FrappeTestCase):
 	def test_the_lists_of_the_frontend_answer_in_time(self):
 		"""TM-R8, slice 10.2: the first page of each list, and the same with a search."""
 		names = ["name", "project.project_name as project_name"]
-		due = "ifnull(due_date, '9999-12-31') as due_order"
 		by_project = ("WF Project", "project_name")
-		latest = "payment_date desc, creation desc, name desc"
+		latest = ["payment_date desc", "creation desc", "name desc"]
 		lists = {
-			"clients": ("WF Client", ["name"], ["client_name", "company_name"], {}, "client_name asc, name asc"),
+			"clients": (
+				"WF Client",
+				["name"],
+				["client_name", "company_name"],
+				{},
+				["client_name asc", "name asc"],
+			),
 			"projects": (
 				"WF Project",
 				["name", "client.client_name as client_name"],
 				["project_name"],
 				{"client": ("WF Client", "client_name")},
-				"creation desc, name desc",
+				["creation desc", "name desc"],
 			),
 			"tasks": (
 				"WF Task",
-				[*names, due],
+				names,
 				["task_title"],
 				{"project": by_project},
-				"due_order asc, creation desc, name desc",
+				["due_date is null asc", "due_date asc", "creation desc", "name desc"],
 			),
 			"payments": (
 				"WF Payment",
@@ -104,7 +110,7 @@ class TestVolume(FrappeTestCase):
 				self.assertGreaterEqual(len(run(report, {})["result"]), rows)
 
 
-def first_page(doctype: str, fields: list, searched: list, links: dict, order: str, text: str) -> list:
+def first_page(doctype: str, fields: list, searched: list, links: dict, order: list, text: str) -> list:
 	"""As the frontend asks for it: a search first looks up the linked records by their title."""
 	like, search = f"%{text}%", None
 	if text:
@@ -112,7 +118,8 @@ def first_page(doctype: str, fields: list, searched: list, links: dict, order: s
 		for field, (linked, title) in links.items():
 			found = get_list(linked, filters=[[title, "like", like]], limit_page_length=0)
 			search.append([field, "in", [row.name for row in found]])
-	return get_list(doctype, fields=fields, or_filters=search, order_by=order, limit_page_length=21)
+	order_by = sort_by(doctype, *order)
+	return get_list(doctype, fields=fields, or_filters=search, order_by=order_by, limit_page_length=21)
 
 
 def fill() -> list[str]:

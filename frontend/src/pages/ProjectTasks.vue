@@ -29,7 +29,7 @@ const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordL
 		listPage<Row>("WF Task", {
 			fields: ["name", "task_title", "status", "priority", "due_date"],
 			filters: [["project", "=", props.project]],
-			orderBy: "modified desc, name desc",
+			orderBy: ["modified desc", "name desc"],
 			start,
 			length,
 		}),

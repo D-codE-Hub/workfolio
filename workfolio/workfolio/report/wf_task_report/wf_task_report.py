@@ -8,6 +8,7 @@ from workfolio.services.reports import (
 	project_column,
 	record_column,
 )
+from workfolio.services.sorting import sort_by
 
 
 def execute(filters: dict) -> tuple[list[dict], list[dict]]:
@@ -44,6 +45,6 @@ def get_rows(filters: dict) -> list[dict]:
 			"due_date",
 			"completed_date",
 		],
-		order_by="project asc, creation asc",
+		order_by=sort_by("WF Task", "project asc", "creation asc"),
 		limit=0,
 	)

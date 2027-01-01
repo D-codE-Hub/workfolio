@@ -5,6 +5,7 @@ from collections import defaultdict
 import frappe
 
 from workfolio.services.reports import client_condition, conditions
+from workfolio.services.sorting import sort_by
 from workfolio.services.summary import get_summaries
 
 UPDATE_FIELDS = ["name", "update_date", "update_title", "work_summary"]
@@ -63,7 +64,7 @@ def get_work_report(filters: dict) -> list[dict]:
 			"task.task_title as task_title",
 			"task.status as task_status",
 		],
-		order_by="project asc, task asc, update_date asc, creation asc",
+		order_by=sort_by("WF Task Update", "project asc", "task asc", "update_date asc", "creation asc"),
 		limit=0,
 	)
 	clients = client_names({update.client for update in updates})

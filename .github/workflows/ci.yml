@@ -104,8 +104,18 @@ jobs:
         env:
           TYPE: server
 
-      - name: Check the frontend
-        working-directory: /home/runner/frappe-bench/apps/workfolio/frontend
-        run: |
-          yarn type-check
-          yarn test
+  frontend:
+    runs-on: ubuntu-latest
+    name: Frontend
+
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24
+      - run: yarn install --frozen-lockfile
+        working-directory: frontend
+      - run: yarn type-check
+        working-directory: frontend
+      - run: yarn test
+        working-directory: frontend

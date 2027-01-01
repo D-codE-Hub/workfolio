@@ -6,12 +6,13 @@ import type { Attachment, DocType, LinkOption, Payment, Records } from "./types"
 export type Filter = [field: string, operator: string, value: unknown];
 
 export interface ListQuery {
-	/** May hold a linked title, such as `client.client_name as client_name`, or a computed value. */
+	/** May hold a linked title, such as `client.client_name as client_name`. */
 	fields: string[];
 	filters?: Filter[];
 	/** A record needs to match only one of these. */
 	orFilters?: Filter[];
-	orderBy?: string;
+	/** Columns of the record itself. A linked title joins a table that has some of the same columns. */
+	orderBy?: string[];
 	start?: number;
 	length?: number;
 	/** For the rows of a table inside a record: the type of that record, whose permissions count. */
@@ -30,7 +31,7 @@ export function listRecords<Row>(
 		fields: query.fields,
 		filters: query.filters,
 		or_filters: query.orFilters,
-		order_by: query.orderBy,
+		order_by: query.orderBy?.map((column) => `\`tab${doctype}\`.${column}`).join(", "),
 		limit_start: query.start,
 		limit_page_length: query.length,
 	});
@@ -165,7 +166,7 @@ export function listAttachments(doctype: DocType, names: string[]): Promise<Atta
 			["attached_to_name", "in", names],
 			["attached_to_field", "is", "not set"],
 		],
-		orderBy: "creation asc",
+		orderBy: ["creation asc"],
 		length: 0,
 	});
 }

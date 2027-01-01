@@ -35,7 +35,7 @@ function loadPage(start: number, length: number) {
 		fields: ["name", "project_name", "status", "project_cost"],
 		filters: [["client", "=", props.client]],
 		// The number settles the order of projects created together, so no page repeats or skips one.
-		orderBy: "creation desc, name desc",
+		orderBy: ["creation desc", "name desc"],
 		start,
 		length,
 	});

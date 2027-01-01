@@ -34,7 +34,7 @@ export async function listTimeline(
 				"technical_notes",
 			],
 			filters: [["task", "=", task]],
-			orderBy: "update_date desc, creation desc, name desc",
+			orderBy: ["update_date desc", "creation desc", "name desc"],
 			start,
 			length,
 		}
@@ -70,7 +70,7 @@ function listSteps(updates: string[]): Promise<StepRow[]> {
 			["parent", "in", updates],
 			["parenttype", "=", "WF Task Update"],
 		],
-		orderBy: "idx asc",
+		orderBy: ["idx asc"],
 		length: 0,
 	});
 }

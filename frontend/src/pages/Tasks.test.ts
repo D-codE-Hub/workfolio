@@ -44,7 +44,7 @@ it("opens with the open tasks, the earliest due first, and marks overdue ones (P
 	expect(sent).toHaveLength(1);
 	const query = readQuery(sent[0].url);
 	expect(query.get("filters")).toBe('[["status","in",["To Do","In Progress","On Hold"]]]');
-	expect(query.get("order_by")).toBe("due_order asc, creation desc, name desc");
+	expect(query.get("order_by")).toBe("`tabWF Task`.due_date is null asc, `tabWF Task`.due_date asc, `tabWF Task`.creation desc, `tabWF Task`.name desc");
 	expect(page.findAll('[aria-label="Overdue"]')).toHaveLength(1);
 	await page.get('button[data-slot="list-row"]').trigger("click");
 	await flushPromises();

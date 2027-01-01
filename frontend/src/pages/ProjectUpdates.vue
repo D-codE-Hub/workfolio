@@ -34,7 +34,7 @@ const { rows, total, pageLength, loading, error, loadMore, reload } = useRecordL
 				"update_date",
 			],
 			filters: [["project", "=", props.project]],
-			orderBy: "update_date desc, creation desc, name desc",
+			orderBy: ["update_date desc", "creation desc", "name desc"],
 			start,
 			length,
 		}),

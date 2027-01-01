@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 
 from workfolio.services.reports import client_column, column, conditions, project_column, record_column
+from workfolio.services.sorting import sort_by
 
 # In the order of docstatus, which is the payment's only status.
 STATUSES = ("Draft", "Submitted", "Cancelled")
@@ -45,7 +46,7 @@ def get_rows(filters: dict) -> list[dict]:
 			"transaction_reference",
 			"docstatus",
 		],
-		order_by="payment_date desc, creation desc",
+		order_by=sort_by("WF Payment", "payment_date desc", "creation desc"),
 		limit=0,
 	)
 	return [{**payment, "status": STATUSES[payment.docstatus]} for payment in payments]

@@ -3,6 +3,7 @@
 import frappe
 from frappe.utils import add_days, flt, getdate, today
 
+from workfolio.services.sorting import sort_by
 from workfolio.services.summary import get_summaries
 
 ACTIVE = ("In Progress", "On Hold")
@@ -58,12 +59,10 @@ def get_tasks_due_soon() -> dict:
 			"priority",
 			"due_date",
 		],
-		order_by="due_date asc, creation asc",
+		order_by=sort_by("WF Task", "due_date asc", "creation asc"),
 		limit=LIST_LENGTH,
 	)
-	[count] = frappe.get_list(
-		"WF Task", filters=filters, fields=["count(name) as tasks"], order_by=None
-	)
+	[count] = frappe.get_list("WF Task", filters=filters, fields=["count(name) as tasks"], order_by=None)
 	tasks = [{**row, "overdue": row.due_date < getdate(today())} for row in rows]
 	return {"total": count.tasks, "tasks": tasks}
 
@@ -89,6 +88,6 @@ def get_recent_updates(project: str | None = None) -> list[dict]:
 			"project",
 			"project.project_name as project_name",
 		],
-		order_by="update_date desc, creation desc",
+		order_by=sort_by("WF Task Update", "update_date desc", "creation desc"),
 		limit=LIST_LENGTH,
 	)

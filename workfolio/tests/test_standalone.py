@@ -20,6 +20,8 @@ SERIES_PREFIX = "WF-"
 # The only record called Workfolio itself (domain model §1).
 APP_NAMED = {("Workspace", "Workfolio")}
 OWN_APPS = ("frappe", "workfolio")
+# Libraries that Frappe itself installs.
+FRAPPE_LIBRARIES = ("bs4",)
 
 
 class TestStandalone(FrappeTestCase):
@@ -92,7 +94,7 @@ class AppFiles:
 		]
 
 	def foreign_imports(self) -> list[tuple[str, str]]:
-		allowed = {*sys.stdlib_module_names, *OWN_APPS}
+		allowed = {*sys.stdlib_module_names, *OWN_APPS, *FRAPPE_LIBRARIES}
 		return [
 			(self.relative(file), module)
 			for file in self.python_files()

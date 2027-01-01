@@ -54,7 +54,7 @@ function loadPage(start: number, length: number) {
 			? SEARCHED.map((field): Filter => [field, "like", `%${text}%`])
 			: undefined,
 		// The number settles the order of clients with the same name, so no page repeats or skips one.
-		orderBy: "client_name asc, name asc",
+		orderBy: ["client_name asc", "name asc"],
 		start,
 		length,
 	});

@@ -23,14 +23,13 @@ export async function listTasks(
 			"status",
 			"priority",
 			"due_date",
-			// The database puts an empty date before every other.
-			"ifnull(due_date, '9999-12-31') as due_order",
 		],
 		filters,
 		orFilters: text
 			? await searchFilters(text, ["task_title"], { project: "WF Project" })
 			: undefined,
-		orderBy: "due_order asc, creation desc, name desc",
+		// The database puts an empty date before every other.
+		orderBy: ["due_date is null asc", "due_date asc", "creation desc", "name desc"],
 		start,
 		length,
 	});
