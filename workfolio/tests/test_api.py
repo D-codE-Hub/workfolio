@@ -90,7 +90,9 @@ class TestAccess(IntegrationTestCase):
 	def test_changes_need_a_post(self):
 		"""FC13: a link cannot change a record."""
 		for function in POST_ONLY:
-			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[function], ["POST"])
+			# A list in Frappe 16.61 and a tuple in 16.69.
+			methods = tuple(frappe.allowed_http_methods_for_whitelisted_func[function])
+			self.assertEqual(methods, ("POST",))
 
 
 class TestUnknownAndForbidden(IntegrationTestCase):

@@ -128,3 +128,4 @@ Numbered by slice, for example "3.1: …".
 - **10.2:** Several pages opened at the same moment in a brand-new session can get *Internal Server Error*, in Desk as well. Frappe writes
   the session's token from each of them, and MariaDB refuses all but one (error 1020, as in 8.3). A reload works. Nothing was changed for it.
 - **10.2:** CI had failed since 5C, because it installed Frappe's `develop` branch and not version 16. It now installs `version-16`.
+  One test also compared a list that newer releases of Frappe 16 keep as a tuple, and now accepts both.
