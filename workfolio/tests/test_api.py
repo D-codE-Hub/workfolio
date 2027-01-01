@@ -356,7 +356,12 @@ class TestOtherResponses(FrappeTestCase):
 		name, filters = "WF Project Payment Summary", {"client": client}
 		with self.set_user(self.user):
 			result = run(name, filters)
-			form = {"report_name": name, "file_format_type": "CSV", "filters": json.dumps(filters)}
+			form = {
+				"report_name": name,
+				"file_format_type": "CSV",
+				"filters": json.dumps(filters),
+				"visible_idx": "[]",
+			}
 			with patch.object(frappe.local, "form_dict", frappe._dict(form)):
 				export_query()
 		self.assertTrue(result["add_total_row"])

@@ -29,6 +29,8 @@ export function getExportUrl(
 		report_name: report,
 		file_format_type: type,
 		filters,
+		// Every row. Frappe v15 fails without it.
+		visible_idx: [],
 	});
 }
 
