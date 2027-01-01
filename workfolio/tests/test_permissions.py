@@ -5,7 +5,7 @@ from frappe.api.v1 import delete_doc
 from frappe.tests import IntegrationTestCase
 
 from workfolio.services.permissions import MANAGER, ROLES, USER
-from workfolio.tests.factories import make_client, make_project, make_task, make_user
+from workfolio.tests.factories import make_client, make_project, make_task, make_update, make_user
 
 OUTSIDER = "Desk User"
 ACTIONS = ("create", "read", "write", "delete")
@@ -14,8 +14,14 @@ ALLOWED = {
 	"WF Client": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Project": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 	"WF Task": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
+	"WF Task Update": {MANAGER: {*EDIT, "delete"}, USER: EDIT, OUTSIDER: set()},
 }
-FACTORIES = {"WF Client": make_client, "WF Project": make_project, "WF Task": make_task}
+FACTORIES = {
+	"WF Client": make_client,
+	"WF Project": make_project,
+	"WF Task": make_task,
+	"WF Task Update": make_update,
+}
 
 
 class TestPermissions(IntegrationTestCase):
@@ -33,6 +39,14 @@ class TestPermissions(IntegrationTestCase):
 				with self.subTest(doctype=doctype, role=role), self.set_user(self.users[role]):
 					granted = {action for action in ACTIONS if frappe.has_permission(doctype, action, record)}
 					self.assertEqual(granted, allowed)
+
+	def test_nobody_prints_or_emails_an_update(self):
+		"""TM-X1: clients get the report, which filters updates. An email would carry a print of the record."""
+		update = make_update()
+		for role in ROLES:
+			for action in ("print", "email"):
+				with self.subTest(role=role, action=action), self.set_user(self.users[role]):
+					self.assertFalse(frappe.has_permission("WF Task Update", action, update))
 
 	def test_both_roles_create_and_edit(self):
 		"""TM-X1: the same, by really saving records."""

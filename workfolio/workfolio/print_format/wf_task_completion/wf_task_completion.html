@@ -1,0 +1,59 @@
+{%- set report = doc.get_client_report() -%}
+{%- set repeat = print_settings.repeat_header_footer -%}
+<div {% if repeat %}id="header-html" class="hidden-pdf"{% endif %}>
+	{% if letter_head and not no_letterhead %}<div class="letter-head">{{ letter_head }}</div>{% endif %}
+</div>
+
+<div class="wf-report">
+	<h1>{{ _("Work Report") }}</h1>
+
+	<table class="wf-details">
+		<tr>
+			<th>{{ _("Client") }}</th>
+			<td>
+				{{ report.client.client_name | e }}
+				{% if report.client.company_name %}<br>{{ report.client.company_name | e }}{% endif %}
+			</td>
+		</tr>
+		<tr><th>{{ _("Project") }}</th><td>{{ report.project.project_name | e }}</td></tr>
+		<tr><th>{{ _("Task") }}</th><td>{{ report.task.task_title | e }} ({{ report.task.name }})</td></tr>
+		<tr><th>{{ _("Status") }}</th><td>{{ _(report.task.status) }}</td></tr>
+		{% if report.task.completed_date %}
+		<tr>
+			<th>{{ _("Completed Date") }}</th>
+			<td>{{ frappe.utils.formatdate(report.task.completed_date) }}</td>
+		</tr>
+		{% endif %}
+	</table>
+
+	{% for update in report.updates %}
+	<div class="wf-update">
+		<h2>{{ update.update_title | e }}</h2>
+		<div class="wf-date">{{ frappe.utils.formatdate(update.update_date) }}</div>
+		<div>{{ update.work_summary }}</div>
+		{% if update.steps %}
+		<h3>{{ _("Steps") }}</h3>
+		<ol>
+			{% for step in update.steps %}<li class="wf-step">{{ step | e }}</li>{% endfor %}
+		</ol>
+		{% endif %}
+		{% if update.attachments %}
+		<h3>{{ _("Attached files, sent separately") }}</h3>
+		<ul>
+			{% for file_name in update.attachments %}<li>{{ file_name | e }}</li>{% endfor %}
+		</ul>
+		{% endif %}
+	</div>
+	{% else %}
+	<p>{{ _("There are no work updates to report for this task yet.") }}</p>
+	{% endfor %}
+</div>
+
+<div {% if repeat %}id="footer-html" class="visible-pdf"{% endif %}>
+	{% if footer and not no_letterhead %}<div class="letter-head-footer">{{ footer }}</div>{% endif %}
+	{% if repeat %}
+	<p class="text-center small page-number visible-pdf">
+		{{ _("Page {0} of {1}").format('<span class="page"></span>', '<span class="topage"></span>') }}
+	</p>
+	{% endif %}
+</div>

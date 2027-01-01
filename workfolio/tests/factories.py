@@ -22,6 +22,28 @@ def make_task(task_title: str = "Test Task", **values) -> Document:
 	return frappe.get_doc({"doctype": "WF Task", "task_title": task_title, **values}).insert()
 
 
+def make_update(update_title: str = "Test Update", **values) -> Document:
+	"""Makes a task too, unless one is given."""
+	if "task" not in values:
+		values["task"] = make_task().name
+	values = {"work_summary": "Test summary", **values}
+	return frappe.get_doc({"doctype": "WF Task Update", "update_title": update_title, **values}).insert()
+
+
+def make_file(update: str, file_name: str = "wf-test.txt") -> Document:
+	"""Attaches a private file to an update, as Desk's sidebar does."""
+	return frappe.get_doc(
+		{
+			"doctype": "File",
+			"file_name": file_name,
+			"content": frappe.generate_hash(),
+			"is_private": 1,
+			"attached_to_doctype": "WF Task Update",
+			"attached_to_name": update,
+		}
+	).insert()
+
+
 def make_tasks(project: str, statuses: dict[str, int]) -> None:
 	"""Makes many tasks at once, given how many of each status. Skips the controller, for speed."""
 	rows = [

@@ -136,6 +136,8 @@ Any status can change to any other. Crossing into or out of `Completed` has effe
 | Completed → any other | Clears `completed_date` and adds one internal Task Update (PD-7) |
 | Saved while not Completed | `completed_date` is empty, whatever was sent |
 
+The *Reopen* button sets In Progress and asks for the reason. A plain status change records that none was given.
+
 This runs in the controller, so the form, list bulk edit, import and REST all behave the same.
 
 ### 4.2 Payment
@@ -216,5 +218,5 @@ C create, R read, W write, D delete, S submit, X cancel, A amend.
 
 - The one difference is **deleting**. Both roles see every record and every amount.
 - Administrator has full access. System Manager gets nothing by itself. Give that person a WF role. Other users of the site, without a WF role, see nothing.
-- Print is off for WF Task Update, for both roles. Clients receive the task or project print format, which filters updates.
+- Print and email are off for WF Task Update, for both roles. Clients receive the task or project print format, which filters updates.
 - Access is per role, not per project. Per-project access is [deferred](./deferred-scope.md).

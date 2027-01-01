@@ -9,7 +9,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 0 Foundation | ☑0A ☑0B | Done (CI) | 13 | 2027-01-01 | On `entrova.com`. TM-S1: migrated twice by hand in each section, comparing a checksum of every table. No schema changed, and no other app lost or gained a record. **(B)** 0.4: a WF User and a WF Manager see the workspace and app entry, a user without a WF role sees neither |
 | 1 Clients and projects | ☑1A ☑1B | Done (CI) | 32 | 2027-01-01 | **(B)** All five demo steps pass in Desk: 1, 2, 3 and 5 as WF User, 4 as WF Manager. In step 4 the refusal comes after *Delete All* is pressed, see 1.3 under Departures |
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
-| 3 Work documentation | ☐3A ☐3B | Not started | – | – | |
+| 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
 | 4 Payments | ☐4A ☐4B | Not started | – | – | |
 | 5 Reports, dashboard and gate | ☐5A ☐5B ☐5C ☐5D | Not started | – | – | |
 
@@ -42,3 +42,14 @@ Numbered by slice, for example "3.1: …".
   record DocType must call `refuse_delete_all` from `on_trash`.
 - **1.3:** Desk prints DocType names in titles and buttons, so it said "WF Client". `translations/en.csv` gives the
   names on screen in English. A test fails if a new DocType has no line there. A site in another language still shows the prefix.
+- **3.2:** Email is off for WF Task Update as well as print, because Desk's email sends a print of the record.
+- **3.3:** The spec did not name the status a reopened task gets. The *Reopen* button and `workfolio.api.task.reopen`
+  set In Progress, and refuse a task that is not Completed.
+- **3.4:** Frappe stores an image placed in a text field as an attachment of the update, so listing attachments would
+  have given the client the file names of images in the technical notes. WF Task Update now marks each such file with
+  its field on save, and the report lists only unmarked files. Images in the work summary print and are not listed.
+- **3.5:** `WF Task Completion` is the default print format of WF Task, so the client report is what Desk offers first.
+- **3.2:** Desk refreshes a form twice at once when a new record is saved, so a section added by a form script
+  appeared twice. The task history now replaces itself, and so do the project figures from 2B, which had the same fault.
+- **3.3:** After *Reopen*, Desk's date picker reported an unsaved change nobody had made. The form script clears the
+  Completed Date before it reloads the task.

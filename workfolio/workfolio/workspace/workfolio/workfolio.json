@@ -1,6 +1,6 @@
 {
  "charts": [],
- "content": "[{\"id\": \"wf-overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Clients</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clients\", \"col\": 3}}, {\"id\": \"wf-projects\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"wf-projects-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"wf-tasks\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tasks</b></span>\", \"col\": 12}}, {\"id\": \"wf-tasks-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"wf-updates\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Updates</b></span>\", \"col\": 12}}, {\"id\": \"wf-payments\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Payments</b></span>\", \"col\": 12}}, {\"id\": \"wf-reports\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports</b></span>\", \"col\": 12}}]",
+ "content": "[{\"id\": \"wf-overview\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Overview</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Clients</b></span>\", \"col\": 12}}, {\"id\": \"wf-clients-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Clients\", \"col\": 3}}, {\"id\": \"wf-projects\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Projects</b></span>\", \"col\": 12}}, {\"id\": \"wf-projects-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Projects\", \"col\": 3}}, {\"id\": \"wf-tasks\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Tasks</b></span>\", \"col\": 12}}, {\"id\": \"wf-tasks-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Tasks\", \"col\": 3}}, {\"id\": \"wf-updates\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Updates</b></span>\", \"col\": 12}}, {\"id\": \"wf-updates-list\", \"type\": \"shortcut\", \"data\": {\"shortcut_name\": \"Updates\", \"col\": 3}}, {\"id\": \"wf-payments\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Payments</b></span>\", \"col\": 12}}, {\"id\": \"wf-reports\", \"type\": \"header\", \"data\": {\"text\": \"<span class=\\\"h4\\\"><b>Reports</b></span>\", \"col\": 12}}]",
  "creation": "2027-01-01 11:42:51.660344",
  "custom_blocks": [],
  "docstatus": 0,
@@ -13,7 +13,7 @@
  "label": "Workfolio",
  "link_type": "DocType",
  "links": [],
- "modified": "2027-01-01 18:00:00.000000",
+ "modified": "2027-01-01 19:00:00.000000",
  "modified_by": "Administrator",
  "module": "Workfolio",
  "name": "Workfolio",
@@ -50,6 +50,13 @@
    "doc_view": "List",
    "label": "Tasks",
    "link_to": "WF Task",
+   "type": "DocType"
+  },
+  {
+   "color": "Grey",
+   "doc_view": "List",
+   "label": "Updates",
+   "link_to": "WF Task Update",
    "type": "DocType"
   }
  ],

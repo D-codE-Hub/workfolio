@@ -38,10 +38,10 @@ one is confirmed or altered.
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
-| PD-11 | Is a new update client-visible by default? | No. Someone must tick it, so a forgotten box hides work and never leaks it | Low | Proposed |
-| PD-12 | What from an update reaches the client? | Date, title, work summary, step descriptions and attachment file names. Never technical notes, step remarks, task remarks, or client and project notes | Low | Proposed |
-| PD-13 | Are attachments included in the report? | File names only. Images placed inside the work summary do print. Files stay private, so they are sent separately | Medium | Proposed |
-| PD-14 | May an update be edited later? | Yes, with changes tracked. Its date cannot be in the future, and its task cannot change | Low | Proposed |
+| PD-11 | Is a new update client-visible by default? | No. Someone must tick it, so a forgotten box hides work and never leaks it | Low | Confirmed 2027-01-01 |
+| PD-12 | What from an update reaches the client? | Date, title, work summary, step descriptions and attachment file names. Never technical notes, step remarks, task remarks, or client and project notes | Low | Confirmed 2027-01-01 |
+| PD-13 | Are attachments included in the report? | File names only. Images placed inside the work summary do print. Files stay private, so they are sent separately | Medium | Confirmed 2027-01-01 |
+| PD-14 | May an update be edited later? | Yes, with changes tracked. Its date cannot be in the future, and its task cannot change | Low | Confirmed 2027-01-01 |
 
 ## Before Phase 4
 
