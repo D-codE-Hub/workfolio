@@ -1,7 +1,6 @@
 """The dashboard. The site has records of its own, so figures are compared before and after (FC22)."""
 
 import json
-from pathlib import Path
 from unittest.mock import patch
 
 import frappe
@@ -12,7 +11,6 @@ from frappe.utils import add_days, today
 from workfolio.api.dashboard import get_card, get_summary
 from workfolio.services.dashboard import LIST_LENGTH
 from workfolio.services.permissions import ROLES
-from workfolio.setup.dashboard_block import NAME, sync_dashboard_block
 from workfolio.tests.factories import (
 	make_client,
 	make_payment,
@@ -111,13 +109,12 @@ class TestWorkspace(IntegrationTestCase):
 		self.assertEqual(found, figures())
 
 	def test_both_roles_see_everything(self):
-		"""TM-X3: the cards with money, the lists and the reports."""
+		"""TM-X3: the cards with money, the shortcuts and the reports."""
 		for role in ROLES:
 			with self.subTest(role=role), self.set_user(self.users[role]):
 				frappe.local.request_cache.clear()
 				page = get_desktop_page(json.dumps({"name": "Workfolio", "title": "Workfolio", "public": 1}))
 				self.assertEqual(len(page["number_cards"]["items"]), len(self.page.number_cards))
-				self.assertEqual(len(page["custom_blocks"]["items"]), 1)
 				self.assertEqual(len(page["shortcuts"]["items"]), len(self.page.shortcuts))
 				self.assertEqual(get_card({"figure": "received"})["fieldtype"], "Currency")
 				get_summary()
@@ -135,18 +132,13 @@ class TestWorkspace(IntegrationTestCase):
 		with self.assertRaises(frappe.ValidationError):
 			get_card({"figure": "secret"})
 
-	def test_block_is_updated_only_when_it_changed(self):
-		"""TM-S1 and TM-S2: migrating again changes nothing."""
-		self.assertTrue(NAME.startswith("WF "))
-		sync_dashboard_block()
-		modified = frappe.db.get_value("Custom HTML Block", NAME, "modified")
-		sync_dashboard_block()
-		self.assertEqual(frappe.db.get_value("Custom HTML Block", NAME, "modified"), modified)
-
-		frappe.db.set_value("Custom HTML Block", NAME, "script", "old")
-		sync_dashboard_block()
-		script = Path(frappe.get_app_path("workfolio", "setup", "dashboard_lists", "block.js")).read_text()
-		self.assertEqual(frappe.db.get_value("Custom HTML Block", NAME, "script"), script)
+	def test_layout_shows_every_card_and_shortcut(self):
+		"""Slice 5.3: Desk shows only what the layout names, and all of it is on one grid of three columns."""
+		blocks = json.loads(self.page.content)
+		for kind, rows in (("number_card", self.page.number_cards), ("shortcut", self.page.shortcuts)):
+			placed = [block["data"] for block in blocks if block["type"] == kind]
+			self.assertEqual([data[f"{kind}_name"] for data in placed], [row.label for row in rows])
+			self.assertEqual({data["col"] for data in placed}, {4})
 
 
 def figures() -> dict:

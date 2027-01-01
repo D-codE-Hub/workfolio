@@ -11,9 +11,9 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
 | 4 Payments | ☑4A ☑4B | Done (CI) | 86 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User. In step 4 the completed project itself had money outstanding. The repeated reference warning names the other payment. Demo Website keeps the demo's three payments, because submitted and cancelled ones cannot be deleted |
-| 5 Reports, dashboard and gate | ☑5A ☑5B ☑5C ☑5D | In progress | 133 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests. 5B: the cards, both lists, the sidebar and the project print were checked the same way. 5D: TM-S5, as Administrator: ERPNext's Project list, *Project Summary* report and *Projects* workspace open unchanged beside a WF Project. TM-S1: two more migrates, with no change in Workfolio's or ERPNext's records. TM-R8: the slowest report took 0.12 s. **Open:** TM-E2, the walkthrough in Desk as each role |
+| 5 Reports, dashboard and gate | ☑5A ☑5B ☑5C ☑5D | Done | 133 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests. 5B: the cards, both lists, the sidebar and the project print were checked the same way. 5D: TM-S5, as Administrator: ERPNext's Project list, *Project Summary* report and *Projects* workspace open unchanged beside a WF Project. TM-S1: two more migrates, with no change in Workfolio's or ERPNext's records. TM-R8: the slowest report took 0.12 s. TM-E2: the owner checked Desk and approved. The workspace was rearranged as they asked, see 5.3 under Departures |
 
-**Desk gate:** not passed. Waiting for the owner's walkthrough (TM-E2) and approval.
+**Desk gate:** passed. The owner approved it on 2027-01-01, on condition that the workspace was rearranged, which is done.
 
 ## Section 2 — Frontend
 
@@ -64,9 +64,11 @@ Numbered by slice, for example "3.1: …".
   report too. It adds the client's company, and leaves out images in the work summary, which the print format shows.
 - **5.3:** A number card can only call a method with its own filters, so the cards use a second function,
   `workfolio.api.dashboard.get_card`. Both functions take their figures from `services/dashboard.py`.
-- **5.3:** The two lists are a Custom HTML Block. Desk's quick lists cannot sort by due date or look at the project's
-  status (PD-22). Frappe does not ship such blocks as files, so `setup/dashboard_block.py` copies it into the site
-  after install and migrate, and overwrites changes made there. Each list shows 10 rows.
+- **5.3:** The workspace does not show tasks due soon or recent updates. The owner found them unnecessary there, so
+  their Custom HTML Block was removed, and a patch deletes it from a site that has it. `dashboard.get_summary` still
+  returns both lists, 10 rows each, for Phase 7.
+- **5.3:** The workspace has three headings, Overview, Records and Reports, on one grid of three columns. A heading
+  for each record type left one shortcut alone on every row. The sidebar still lists each type.
 - **5.3:** PD-19 to PD-22 leave two figures open. Total projects counts cancelled ones, and completed tasks counts
   those of cancelled projects.
 - **5.4:** `WF Project Progress` is the default print format of WF Project, because Frappe's own shows the cost. It
@@ -81,4 +83,4 @@ Numbered by slice, for example "3.1: …".
   that text on save, and `tests/test_text.py` proves it.
 - **5.6:** *Duplicate* on an update copied the client-visible tick, against PD-11. It no longer does.
 - **5.6:** `security-review` reads a diff, and there was none, so its criteria were applied to the whole app instead.
-- **5.8:** The version is 1.0.0. It is not tagged.
+- **5.8:** The version is 1.0.0, tagged `v1.0.0` after the owner's approval.

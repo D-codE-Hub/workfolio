@@ -31,7 +31,7 @@ Then give each person a role, in their User record. Only people with one of thes
 
 ### Daily use
 
-Open **Workfolio** in Desk. The overview shows the figures, the tasks due soon and the recent updates.
+Open **Workfolio** in Desk. The overview shows the figures, and shortcuts to the records and reports.
 
 **Both roles**
 
