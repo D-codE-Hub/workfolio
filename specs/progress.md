@@ -11,7 +11,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | 2 Tasks and progress | ☑2A ☑2B | Done (CI) | 49 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User, and an overdue date is red in the task list |
 | 3 Work documentation | ☑3A ☑3B | Done (CI) | 69 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User and as WF Manager. TM-U11: the PDF opens in Desk with a private image from the work summary visible, made by Chrome. wkhtmltopdf was not tried, because the one on this machine does not run. The owner has yet to approve the report's layout and wording |
 | 4 Payments | ☑4A ☑4B | Done (CI) | 86 | 2027-01-01 | **(B)** All four demo steps pass in Desk as WF User. In step 4 the completed project itself had money outstanding. The repeated reference warning names the other payment. Demo Website keeps the demo's three payments, because submitted and cancelled ones cannot be deleted |
-| 5 Reports, dashboard and gate | ☐5A ☐5B ☐5C ☐5D | Not started | – | – | |
+| 5 Reports, dashboard and gate | ☑5A ☐5B ☐5C ☐5D | In progress | 99 | 2027-01-01 | **(B)** 5A: all five reports open in Desk as Administrator, show the demo records, and link to them. The roles are covered by tests |
 
 **Desk gate:** not passed.
 
@@ -55,3 +55,10 @@ Numbered by slice, for example "3.1: …".
   Completed Date before it reloads the task.
 - **4.1:** WF Payment has no title field, because §3.6 names none and no field identifies a payment. Links show
   its number. The domain model now says so.
+- **5.1:** Client and project columns hold the name and open the record when clicked. Frappe's Link columns export the
+  record's number instead of its name. Only `WF Project Payment Summary` has a total row. It includes cancelled projects,
+  unlike the dashboard (PD-19).
+- **5.1:** Frappe treats an empty date as the earliest one, so a To Date filter alone also matched records without a
+  date. `services/reports.py` asks for a date as well, in every report with a date range.
+- **5.2:** `WF Task Work Report` belongs to WF Task, because printing is off for WF Task Update and would be off for the
+  report too. It adds the client's company, and leaves out images in the work summary, which the print format shows.

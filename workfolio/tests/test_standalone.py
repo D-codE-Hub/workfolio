@@ -39,9 +39,9 @@ class TestStandalone(IntegrationTestCase):
 
 	def test_screens_show_names_without_the_prefix(self):
 		"""Domain model §1: on screen, a WF Client is called Client. The names come from translations/en.csv."""
-		doctypes = [doc["name"] for doc in self.files.records if doc["doctype"] == "DocType"]
-		for name in doctypes:
-			with self.subTest(doctype=name):
+		shown = [doc["name"] for doc in self.files.records if doc["doctype"] in ("DocType", "Report")]
+		for name in shown:
+			with self.subTest(name=name):
 				self.assertFalse(frappe._(name, lang="en").startswith(PREFIX))
 
 	def test_imports_only_frappe(self):

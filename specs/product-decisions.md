@@ -57,9 +57,9 @@ one is confirmed or altered.
 
 | ID | Question | Proposed default | Cost to change | Status |
 |---|---|---|---|---|
-| PD-19 | Do cancelled projects count in dashboard money? | They are left out of total value, outstanding and credit. Money received always counts | Low | Proposed |
-| PD-20 | Do overpaid projects reduce total outstanding? | No. Outstanding and credit are added up separately, so one client's credit never hides another's debt | Low | Proposed |
-| PD-21 | What is an "active" project? | Status In Progress | Low | Proposed |
-| PD-22 | What is a "pending" task, and "due soon"? | Pending: To Do, In Progress or On Hold, in a project that is not cancelled. Due soon: a pending task that is overdue or due within 7 days | Low | Proposed |
-| PD-23 | What does the Project Summary date range filter? | Start Date. Projects without one are left out while the filter is set | Low | Proposed |
-| PD-24 | Does the client-facing project report show money? | No. Cost and payments are shared separately | Low | Proposed |
+| PD-19 | Do cancelled projects count in dashboard money? | They are left out of total value, outstanding and credit. Money received always counts | Low | Confirmed 2027-01-01 |
+| PD-20 | Do overpaid projects reduce total outstanding? | No. Outstanding and credit are added up separately, so one client's credit never hides another's debt | Low | Confirmed 2027-01-01 |
+| PD-21 | What is an "active" project? | Status In Progress or On Hold | Low | Confirmed 2027-01-01 |
+| PD-22 | What is a "pending" task, and "due soon"? | Pending: To Do, In Progress or On Hold, in a project that is not cancelled. Due soon: a pending task that is overdue or due within 7 days | Low | Confirmed 2027-01-01 |
+| PD-23 | What does the Project Summary date range filter? | Start Date. Projects without one are left out while the filter is set | Low | Confirmed 2027-01-01 |
+| PD-24 | Does the client-facing project report show money? | No. Cost and payments are shared separately | Low | Confirmed 2027-01-01 |

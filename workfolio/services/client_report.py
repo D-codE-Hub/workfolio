@@ -4,6 +4,10 @@ from collections import defaultdict
 
 import frappe
 
+from workfolio.services.reports import conditions
+
+UPDATE_FIELDS = ["name", "update_date", "update_title", "work_summary"]
+
 
 def get_task_report(task: str) -> dict:
 	"""The task, its project and client, and its client-visible updates, oldest first.
@@ -14,6 +18,52 @@ def get_task_report(task: str) -> dict:
 	return {"client": client, "project": project, "task": task_row, "updates": visible_updates(task)}
 
 
+def get_work_report(filters: dict) -> list[dict]:
+	"""One row for each client-visible update the user may read, with its client, project and task. The updates
+	of a task are together, oldest first."""
+	updates = frappe.get_list(
+		"WF Task Update",
+		filters=[
+			["client_visible", "=", 1],
+			*conditions(
+				filters, {"client": "project.client", "project": "project", "task": "task"}, "update_date"
+			),
+		],
+		fields=[
+			*UPDATE_FIELDS,
+			"project.client as client",
+			"project",
+			"project.project_name as project_name",
+			"task",
+			"task.task_title as task_title",
+			"task.status as task_status",
+		],
+		order_by="project asc, task asc, update_date asc, creation asc",
+		limit=0,
+	)
+	clients = client_names({update.client for update in updates})
+	return [
+		{
+			"client": update.client,
+			**clients[update.client],
+			"project": update.project,
+			"project_name": update.project_name,
+			"task": update.task,
+			"task_title": update.task_title,
+			"task_status": update.task_status,
+			**content,
+		}
+		for update, content in zip(updates, update_contents(updates), strict=True)
+	]
+
+
+def client_names(clients: set[str]) -> dict[str, dict]:
+	rows = frappe.get_all(
+		"WF Client", filters={"name": ["in", list(clients)]}, fields=["name", "client_name", "company_name"]
+	)
+	return {row.pop("name"): row for row in rows}
+
+
 def read(doctype: str, name: str, fields: list[str]) -> dict:
 	return frappe.db.get_value(doctype, name, fields, as_dict=True)
 
@@ -22,9 +72,14 @@ def visible_updates(task: str) -> list[dict]:
 	updates = frappe.get_all(
 		"WF Task Update",
 		filters={"task": task, "client_visible": 1},
-		fields=["name", "update_date", "update_title", "work_summary"],
+		fields=UPDATE_FIELDS,
 		order_by="update_date asc, creation asc",
 	)
+	return update_contents(updates)
+
+
+def update_contents(updates: list[dict]) -> list[dict]:
+	"""What a client may read of each update, in the same order (PD-12)."""
 	names = [update.name for update in updates]
 	steps, attachments = steps_of(names), attachments_of(names)
 	return [
