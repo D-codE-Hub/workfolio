@@ -13,6 +13,7 @@ an ordered, testable build. Where the two differ, this folder wins; every differ
 | [`product-decisions.md`](./product-decisions.md) | Rules the requirements leave open (PD-1…), each with a proposed default |
 | [`domain-model.md`](./domain-model.md) | Name registry, DocTypes, statuses, calculations, invariants (INV-1…), permissions |
 | [`frappe-conventions.md`](./frappe-conventions.md) | Engineering rules (FC1…), including the standalone rules |
+| [`api-contract.md`](./api-contract.md) | What the frontend may call: arguments, response fields and errors |
 | [`test-matrix.md`](./test-matrix.md) | Every required behaviour as a numbered scenario (TM-…) |
 | [`section-1-desk/`](./section-1-desk/) | Phases 0–5: the complete application, working in Frappe Desk |
 | [`section-2-frontend/`](./section-2-frontend/) | Phases 6–10: the new frontend, on top of the finished application |

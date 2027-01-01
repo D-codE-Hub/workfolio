@@ -1,0 +1,155 @@
+# API contract
+
+What the frontend (Section 2) may call. Each function below is a thin layer over `workfolio/services/`, so its
+figures are the ones Desk shows. `workfolio/tests/test_api.py` lists the same functions and fields, and fails when
+one is added or removed. Change the test and this file together.
+
+Ordinary create, read, update, delete, submit and cancel use [standard Frappe methods](#standard-methods).
+
+## Calling
+
+- `/api/method/<function>`, with the session cookie. The result is in `message`.
+- A request that is not a GET also sends the `X-Frappe-CSRF-Token` header.
+- Dates are `YYYY-MM-DD`. Amounts are plain numbers in the site's currency. An empty field is `null`.
+- Names are record numbers such as `WF-PRJ-0001`, in exactly that form.
+- `work_summary` and `description` are HTML that Frappe cleaned on save. All other text is plain and must be escaped.
+
+## Access
+
+Every custom function needs read access to all five record types. Both WF roles have it. `task.reopen` also needs
+write access to the task. None of them allows guests.
+
+## Errors
+
+| HTTP status | `exc_type` | When |
+|---|---|---|
+| 401 | `SessionExpired` | The session has ended |
+| 403 | `PermissionError` | A guest, a user without a WF role, or an action the role may not do |
+| 404 | `DoesNotExistError` | A custom function got a name that does not exist, or that the user may not read. The error is the same for both |
+| 417 | `ValidationError` and the types based on it, such as `MandatoryError`, `LinkExistsError` and `InvalidDates` | A rule was broken. The message names the field and what to do |
+| 417 | `TimestampMismatchError` | Somebody else saved the record first |
+| 417 | `FrappeTypeError` | An argument has the wrong type |
+
+The text for the user is in `_server_messages`, a JSON list of JSON objects with `message` and `title`. A message may
+contain simple HTML. A **successful** response can carry one too, such as the warning about a repeated
+transaction reference (PD-28). Show both.
+
+## Custom functions
+
+### `workfolio.api.dashboard.get_summary`
+
+No arguments. Definitions are in PD-19 to PD-22.
+
+| Field | Content |
+|---|---|
+| `figures` | `total_projects`, `active_projects`, `completed_projects`, `pending_tasks`, `completed_tasks`, `total_value`, `received`, `outstanding`, `credit` |
+| `due_soon.total` | How many tasks are overdue or due within 7 days |
+| `due_soon.tasks` | The first 10, earliest due date first: `name`, `task_title`, `project`, `project_name`, `status`, `priority`, `due_date`, `overdue` (true or false) |
+| `recent_updates` | The newest 10: [update rows](#update-row) |
+
+### `workfolio.api.dashboard.get_card`
+
+For Desk's number cards. The frontend uses `get_summary`.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `filters` | Object, or its JSON text | `{"figure": "<a name from figures>"}` |
+
+Returns `value` and `fieldtype` (`Currency` or `Int`). An unknown figure is a `ValidationError`.
+
+### `workfolio.api.project.get_overview`
+
+| Argument | Type |
+|---|---|
+| `project` | Project number |
+
+| Field | Content |
+|---|---|
+| `project` | `name`, `project_name`, `client`, `client_name`, `status`, `start_date`, `expected_end_date`, `project_cost`, `description` |
+| `summary` | [Project figures](#project-figures) |
+| `recent_tasks` | The 10 changed last, in any status: `name`, `task_title`, `status`, `priority`, `due_date` |
+| `recent_updates` | The newest 10: [update rows](#update-row) |
+| `recent_payments` | The newest 10, in any status: `name`, `payment_date`, `amount`, `payment_mode`, `docstatus` |
+
+The full lists, and the project's internal notes, come from the standard methods.
+
+### `workfolio.api.project.get_summaries`
+
+| Argument | Type | Notes |
+|---|---|---|
+| `projects` | List of project numbers, or its JSON text | Send one page of a list in one call |
+
+Returns an object with one entry for each project number, holding its [project figures](#project-figures). An empty
+list gives an empty object. One unknown or forbidden name refuses the whole call. Anything but a list of text is a
+`ValidationError`.
+
+### `workfolio.api.task.reopen`
+
+POST only.
+
+| Argument | Type | Notes |
+|---|---|---|
+| `task` | Task number | Must be Completed |
+| `reason` | Text | Required. Kept in an internal update (PD-7) |
+
+Returns `name` and `status`, which is now `In Progress`. A task that is not Completed, or an empty reason, is a
+`ValidationError`. Read the task again afterwards, because `modified` and `completed_date` changed.
+
+### `workfolio.api.report.get_task_report`
+
+| Argument | Type |
+|---|---|
+| `task` | Task number |
+
+| Field | Content |
+|---|---|
+| `client` | `client_name`, `company_name` |
+| `project` | `project_name` |
+| `task` | `name`, `task_title`, `status`, `completed_date` |
+| `updates` | Client-visible ones only, oldest first: `update_date`, `update_title`, `work_summary`, `steps` (list of text), `attachments` (list of file names) |
+
+This is the only data that may be shown to a client (INV-9). Every other response is for the team.
+
+## Shared shapes
+
+### Project figures
+
+`total_tasks`, `completed_tasks`, `open_tasks`, `progress` (0 to 100, one decimal), `received`, `outstanding`, `credit`.
+Rules are in [domain model §5](./domain-model.md#5-calculations). The browser never calculates them.
+
+### Update row
+
+`name`, `update_date`, `update_title`, `client_visible` (0 or 1), `task`, `task_title`, `project`, `project_name`.
+Internal updates are included.
+
+## Standard methods
+
+`<DocType>` is `WF Client`, `WF Project`, `WF Task`, `WF Task Update` or `WF Payment`. Fields, rules and permissions are
+in the [domain model](./domain-model.md).
+
+| To | Call |
+|---|---|
+| List | `GET /api/resource/<DocType>` with `fields`, `filters`, `order_by`, `limit_start` and `limit_page_length` (20 if not sent). A linked title is a field too: `"client.client_name as client_name"` |
+| Count | `frappe.client.get_count` with `doctype` and `filters` |
+| Search for a link | `frappe.desk.search.search_link` with `doctype`, `txt` and `filters`. Offer active clients only: `{"status": "Active"}` |
+| Read | `GET /api/resource/<DocType>/<name>` |
+| Create | `POST /api/resource/<DocType>` |
+| Update | `PUT /api/resource/<DocType>/<name>` with the changed fields **and the `modified` value that was read** |
+| Delete | `DELETE /api/resource/<DocType>/<name>`. WF Manager only |
+| Submit a payment | `frappe.client.submit` with `doc`, the whole record as it was read |
+| Cancel a payment | `frappe.client.cancel` with `doctype` and `name` |
+| Amend a payment | Create a WF Payment with the corrected values and `amended_from`, the cancelled payment's number |
+| List attachments | `GET /api/resource/File`, filtered by `attached_to_doctype` and `attached_to_name` |
+| Attach a file | `POST /api/method/upload_file` with `file`, `doctype`, `docname` and **`is_private=1`** |
+| Run a report | `frappe.desk.query_report.run` with `report_name` and `filters` |
+| Export a report | `frappe.desk.query_report.export_query` |
+| Client PDF | `GET /api/method/frappe.utils.print_format.download_pdf` with `doctype`, `name` and `format`: `WF Task Completion` or `WF Project Progress` |
+
+- **Two people editing.** Without `modified` in the update, the last save wins without a warning. With it, the second
+  one gets `TimestampMismatchError`.
+- **Attachments are public unless `is_private=1` is sent.** Always send it (FC18).
+- **The server decides** a payment's client, an update's project and a task's completed date (FC14). A different project
+  on an update is refused. The others are replaced.
+- **Status of a payment** is `docstatus`: 0 Draft, 1 Submitted, 2 Cancelled.
+- **Unlike the custom functions**, standard methods give 404 for an unknown record and 403 for a forbidden one. That tells
+  a user without access whether a number is in use, and nothing else. It is Frappe's behaviour for every app.

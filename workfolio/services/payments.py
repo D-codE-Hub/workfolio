@@ -3,14 +3,14 @@
 import frappe
 
 
-def get_payments(project: str) -> list[dict]:
-	"""Every payment the user may read, in any status, newest first."""
+def get_payments(project: str, limit: int = 0) -> list[dict]:
+	"""The payments the user may read, in any status, newest first. A limit of 0 means all of them."""
 	return frappe.get_list(
 		"WF Payment",
 		filters={"project": project},
 		fields=["name", "payment_date", "amount", "payment_mode", "docstatus"],
 		order_by="payment_date desc, creation desc",
-		limit=0,
+		limit=limit,
 	)
 
 

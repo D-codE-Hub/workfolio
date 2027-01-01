@@ -1,0 +1,274 @@
+"""The functions in specs/api-contract.md, which the frontend is built on."""
+
+import json
+from unittest.mock import patch
+
+import frappe
+from frappe.api.v1 import update_doc
+from frappe.desk.form.load import run_onload
+from frappe.permissions import add_user_permission
+from frappe.tests import IntegrationTestCase
+from frappe.utils import today
+
+from workfolio.api import dashboard, project, report, task
+from workfolio.services.dashboard import LIST_LENGTH
+from workfolio.services.permissions import ROLES, USER
+from workfolio.tests.factories import make_payment, make_project, make_task, make_update, make_user
+
+FIGURES = {
+	"total_tasks",
+	"completed_tasks",
+	"open_tasks",
+	"progress",
+	"received",
+	"outstanding",
+	"credit",
+}
+UPDATE = {
+	"name",
+	"update_date",
+	"update_title",
+	"client_visible",
+	"task",
+	"task_title",
+	"project",
+	"project_name",
+}
+POST_ONLY = {task.reopen}
+
+
+class TestAccess(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.task = make_task(status="Completed")
+		cls.outsider = make_user("Desk User")
+		cls.calls = {
+			dashboard.get_summary: {},
+			dashboard.get_card: {"filters": {"figure": "received"}},
+			project.get_overview: {"project": cls.task.project},
+			project.get_summaries: {"projects": [cls.task.project]},
+			task.reopen: {"task": cls.task.name, "reason": "Again"},
+			report.get_task_report: {"task": cls.task.name},
+		}
+
+	def test_every_function_is_covered(self):
+		"""TM-A1: a new function must be added to the calls above, and to the contract."""
+		own = {function for function in frappe.whitelisted if function.__module__.startswith("workfolio.")}
+		self.assertEqual(own, set(self.calls))
+
+	def test_guests_and_others_are_refused(self):
+		"""TM-A1, TM-X2: by Frappe for a guest, and by the function itself for both."""
+		for user in ("Guest", self.outsider):
+			for function, arguments in self.calls.items():
+				with self.subTest(user=user, function=function.__name__), self.set_user(user):
+					self.assertNotIn(function, frappe.guest_methods)
+					with self.assertRaises(frappe.PermissionError):
+						function(**arguments)
+
+	def test_both_roles_are_allowed(self):
+		"""TM-X3: reopen is called by each role in its own test."""
+		for role in ROLES:
+			user = make_user(role)
+			for function, arguments in self.calls.items():
+				if function in POST_ONLY:
+					continue
+				with self.subTest(role=role, function=function.__name__), self.set_user(user):
+					function(**arguments)
+
+	def test_changes_need_a_post(self):
+		"""FC13: a link cannot change a record."""
+		for function in POST_ONLY:
+			self.assertEqual(frappe.allowed_http_methods_for_whitelisted_func[function], ["POST"])
+
+
+class TestUnknownAndForbidden(IntegrationTestCase):
+	"""TM-A2"""
+
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.own = make_task(status="Completed")
+		cls.forbidden = make_task("SECRET", project=make_project("SECRET").name, status="Completed")
+		cls.user = make_user(USER)
+		# The roles see every record. A site can still limit one user with Frappe's User Permissions.
+		add_user_permission("WF Project", cls.own.project, cls.user, ignore_permissions=True)
+		cls.outsider = make_user("Desk User")
+
+	def test_the_user_can_open_their_own(self):
+		"""Guards the test below: the user is refused the record, and not everything."""
+		with self.set_user(self.user):
+			project.get_overview(self.own.project)
+			project.get_summaries([self.own.project])
+			report.get_task_report(self.own.name)
+			self.assertEqual(
+				task.reopen(self.own.name, "Again"), {"name": self.own.name, "status": "In Progress"}
+			)
+
+	def test_both_give_the_same_error(self):
+		for function, forbidden in (
+			(project.get_overview, self.forbidden.project),
+			(lambda name: project.get_summaries([self.own.project, name]), self.forbidden.project),
+			(report.get_task_report, self.forbidden.name),
+			(lambda name: task.reopen(name, "Again"), self.forbidden.name),
+		):
+			with self.subTest(forbidden=forbidden), self.set_user(self.user):
+				errors = {error_of(function, name) for name in (forbidden, "WF-none")}
+				[(error, message)] = errors
+				self.assertIs(error, frappe.DoesNotExistError)
+				self.assertNotIn("SECRET", message)
+
+	def test_others_cannot_tell_which_names_exist(self):
+		with self.set_user(self.outsider):
+			for function, name in (
+				(project.get_overview, self.own.project),
+				(report.get_task_report, self.own.name),
+				(lambda name: task.reopen(name, "Again"), self.own.name),
+			):
+				errors = {error_of(function, each) for each in (name, "WF-none")}
+				[(error, _)] = errors
+				self.assertIs(error, frappe.PermissionError)
+
+
+class TestProject(IntegrationTestCase):
+	@classmethod
+	def setUpClass(cls):
+		super().setUpClass()
+		cls.project = make_project("Shop", project_cost=100000, notes="INTERNAL")
+		cls.task = make_task(project=cls.project.name, status="Completed")
+		make_task(project=cls.project.name)
+		make_update(task=cls.task.name)
+		make_payment(30000, project=cls.project.name).submit()
+		make_payment(5000, project=cls.project.name)
+		# Another project's records, which must not appear.
+		cls.other = make_update().project
+		make_payment(project=cls.other)
+
+	def test_overview_has_the_documented_fields(self):
+		"""TM-A4"""
+		overview = project.get_overview(self.project.name)
+		self.assertEqual(
+			set(overview), {"project", "summary", "recent_tasks", "recent_updates", "recent_payments"}
+		)
+		self.assertEqual(
+			set(overview["project"]),
+			{
+				"name",
+				"project_name",
+				"client",
+				"client_name",
+				"status",
+				"start_date",
+				"expected_end_date",
+				"project_cost",
+				"description",
+			},
+		)
+		self.assertEqual(set(overview["summary"]), FIGURES)
+		for rows, count, fields in (
+			("recent_tasks", 2, {"name", "task_title", "status", "priority", "due_date"}),
+			("recent_updates", 1, UPDATE),
+			("recent_payments", 2, {"name", "payment_date", "amount", "payment_mode", "docstatus"}),
+		):
+			with self.subTest(rows=rows):
+				self.assertEqual(len(overview[rows]), count)
+				self.assertEqual(set(overview[rows][0]), fields)
+
+	def test_figures_equal_the_form(self):
+		"""TM-A3"""
+		run_onload(self.project)
+		form = self.project.get_onload("summary")
+		self.assertEqual((form["progress"], form["received"], form["outstanding"]), (50, 30000, 70000))
+		self.assertEqual(project.get_overview(self.project.name)["summary"], form)
+		self.assertEqual(project.get_summaries([self.project.name])[self.project.name], form)
+
+	def test_lists_hold_the_latest(self):
+		"""Slice 5.5: no more than the dashboard's lists, newest first."""
+		name = make_project().name
+		tasks = [make_task(project=name).name for _ in range(LIST_LENGTH + 1)]
+		payments = [make_payment(project=name).name for _ in range(LIST_LENGTH + 1)]
+		updates = [make_update(task=tasks[0]).name for _ in range(LIST_LENGTH + 1)]
+		overview = project.get_overview(name)
+		for rows, names in (
+			("recent_tasks", tasks),
+			("recent_payments", payments),
+			("recent_updates", updates),
+		):
+			with self.subTest(rows=rows):
+				self.assertEqual([row["name"] for row in overview[rows]], names[:0:-1])
+
+	def test_summaries_of_a_page(self):
+		"""TM-A4: one entry for each project asked for. A GET request sends the list as JSON text."""
+		names = [self.project.name, self.other]
+		summaries = project.get_summaries(names)
+		self.assertEqual(set(summaries), set(names))
+		for figures in summaries.values():
+			self.assertEqual(set(figures), FIGURES)
+		self.assertEqual(project.get_summaries(json.dumps(names)), summaries)
+		self.assertEqual(project.get_summaries([]), {})
+
+	def test_summaries_need_a_list_of_names(self):
+		for wrong in (self.project.name, '"text"', "[1]", "{}"):
+			with self.subTest(wrong=wrong), self.assertRaisesRegex(frappe.ValidationError, "list"):
+				project.get_summaries(wrong)
+
+
+class TestOtherResponses(IntegrationTestCase):
+	"""TM-A4"""
+
+	def test_dashboard(self):
+		make_update(task=make_task(due_date="1990-01-01").name)
+		summary = dashboard.get_summary()
+		self.assertEqual(set(summary), {"figures", "due_soon", "recent_updates"})
+		self.assertEqual(
+			set(summary["figures"]),
+			{
+				"total_projects",
+				"active_projects",
+				"completed_projects",
+				"pending_tasks",
+				"completed_tasks",
+				"total_value",
+				"received",
+				"outstanding",
+				"credit",
+			},
+		)
+		self.assertEqual(set(summary["due_soon"]), {"total", "tasks"})
+		self.assertEqual(
+			set(summary["due_soon"]["tasks"][0]),
+			{"name", "task_title", "project", "project_name", "status", "priority", "due_date", "overdue"},
+		)
+		self.assertEqual(set(summary["recent_updates"][0]), UPDATE)
+		self.assertEqual(set(dashboard.get_card({"figure": "credit"})), {"value", "fieldtype"})
+
+	def test_task_report(self):
+		"""TM-U8 covers what it must not contain, on the service behind it."""
+		update = make_update(client_visible=1)
+		result = report.get_task_report(update.task)
+		self.assertEqual(set(result), {"client", "project", "task", "updates"})
+		self.assertEqual(set(result["client"]), {"client_name", "company_name"})
+		self.assertEqual(set(result["project"]), {"project_name"})
+		self.assertEqual(set(result["task"]), {"name", "task_title", "status", "completed_date"})
+		self.assertEqual(
+			set(result["updates"][0]),
+			{"update_date", "update_title", "work_summary", "steps", "attachments"},
+		)
+
+	def test_a_stale_save_is_refused(self):
+		"""The contract's rule for two people editing one record: send back `modified`, and it is checked."""
+		doc = make_task()
+		stale = {"task_title": "Mine", "modified": "2020-01-01 00:00:00", "due_date": today()}
+		with (
+			patch.dict(frappe.local.form_dict, {"data": frappe.as_json(stale)}),
+			self.assertRaises(frappe.TimestampMismatchError),
+		):
+			update_doc("WF Task", doc.name)
+
+
+def error_of(function, name: str) -> tuple[type, str]:
+	try:
+		function(name)
+	except Exception as error:
+		return type(error), str(error).replace(name, "")
+	raise AssertionError(f"{name} was not refused")

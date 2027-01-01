@@ -68,10 +68,11 @@ def get_tasks_due_soon() -> dict:
 	return {"total": count.tasks, "tasks": tasks}
 
 
-def get_recent_updates() -> list[dict]:
-	"""The newest updates, internal ones included. This list is for the team and never for a client."""
+def get_recent_updates(project: str | None = None) -> list[dict]:
+	"""The newest updates of one project or of all, internal ones included. This list is for the team and never for a client."""
 	return frappe.get_list(
 		"WF Task Update",
+		filters={"project": project} if project else None,
 		fields=[
 			"name",
 			"update_date",

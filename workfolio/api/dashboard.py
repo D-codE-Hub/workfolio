@@ -1,6 +1,7 @@
 import frappe
 from frappe import _
 
+from workfolio.api.access import check_access
 from workfolio.services.dashboard import get_figures, get_recent_updates, get_tasks_due_soon
 
 MONEY = ("total_value", "received", "outstanding", "credit")
@@ -26,9 +27,3 @@ def get_card(filters: dict | str) -> dict:
 	if figure not in figures:
 		frappe.throw(_("There is no dashboard figure with this name."))
 	return {"value": figures[figure], "fieldtype": "Currency" if figure in MONEY else "Int"}
-
-
-def check_access() -> None:
-	"""The dashboard shows something of each of these."""
-	for doctype in ("WF Project", "WF Task", "WF Task Update", "WF Payment"):
-		frappe.has_permission(doctype, "read", throw=True)
