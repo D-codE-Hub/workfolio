@@ -67,10 +67,10 @@ usePageMeta(() => ({ title: title.value }));
 	<div v-else-if="!client" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid gap-8 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
+	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_18rem]">
 		<ClientProjects ref="projects" :client="name" />
 
-		<aside class="max-lg:order-first" :aria-label="__('Client details')">
+		<aside class="card p-5 max-lg:order-first" :aria-label="__('Client details')">
 			<dl
 				class="grid gap-4 text-base text-ink-gray-8 max-lg:grid-cols-2 [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
 			>

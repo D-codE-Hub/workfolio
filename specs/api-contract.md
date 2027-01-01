@@ -59,6 +59,17 @@ No arguments. Definitions are in PD-19 to PD-22.
 | `due_soon.tasks` | The first 10, earliest due date first: `name`, `task_title`, `project`, `project_name`, `status`, `priority`, `due_date`, `overdue` (true or false) |
 | `recent_updates` | The newest 10: [update rows](#update-row) |
 
+### `workfolio.api.dashboard.get_charts`
+
+No arguments. Definitions are in PD-48 to PD-50.
+
+| Field | Content |
+|---|---|
+| `received_by_month` | 12 rows, oldest first: `month` (`YYYY-MM`), `amount` |
+| `completed_by_month` | 12 rows, oldest first: `month`, `tasks` |
+| `projects_by_status` | One row for each project status, in the order of Desk's select: `status`, `projects` |
+| `most_outstanding` | Up to 5, the largest first: `name`, `project_name`, `client_name`, `project_cost`, `received`, `outstanding` |
+
 ### `workfolio.api.dashboard.get_card`
 
 For Desk's number cards. The frontend uses `get_summary`.

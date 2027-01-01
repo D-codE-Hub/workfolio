@@ -5,6 +5,7 @@ import { listProjects } from "../api/projects";
 import type { Project } from "../api/types";
 import EmptyState from "../components/EmptyState.vue";
 import MoneyText from "../components/MoneyText.vue";
+import ProgressCell from "../components/ProgressCell.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useRecordList } from "../composables/useRecordList";
@@ -18,7 +19,7 @@ const router = useRouter();
 const COLUMNS: Column[] = [
 	{ key: "project_name", label: __("Project"), width: "1fr" },
 	{ key: "status", label: __("Status"), width: "6rem" },
-	{ key: "progress", label: __("Progress"), width: "4.5rem", align: "right" },
+	{ key: "progress", label: __("Progress"), width: "8rem" },
 	{ key: "project_cost", label: __("Cost"), width: "8rem", align: "right", wideOnly: true },
 	{ key: "outstanding", label: __("Outstanding"), width: "8rem", align: "right" },
 ];
@@ -61,7 +62,7 @@ function loadPage(start: number, length: number) {
 			</template>
 			<template #cell-status="{ row }"><StatusBadge :status="row.status" /></template>
 			<template #cell-progress="{ row }">
-				<span class="tabular-nums">{{ row.figures.progress }}%</span>
+				<ProgressCell :progress="row.figures.progress" />
 			</template>
 			<template #cell-project_cost="{ row }"
 				><MoneyText :amount="row.project_cost"

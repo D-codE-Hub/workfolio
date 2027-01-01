@@ -102,7 +102,7 @@ usePageMeta(() => ({ title: props.name }));
 	<div v-else-if="!details || !payment" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="max-w-3xl space-y-8 px-5 py-6 text-base text-ink-gray-8">
+	<div v-else class="card m-5 max-w-3xl space-y-8 p-6 text-base text-ink-gray-8">
 		<div class="space-y-2">
 			<div class="flex items-center gap-3">
 				<MoneyText class="text-2xl-semibold text-ink-gray-9" :amount="payment.amount" />

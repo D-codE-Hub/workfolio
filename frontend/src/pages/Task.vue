@@ -8,6 +8,7 @@ import { readTask } from "../api/tasks";
 import DateText from "../components/DateText.vue";
 import DueDate from "../components/DueDate.vue";
 import ErrorState from "../components/ErrorState.vue";
+import PriorityText from "../components/PriorityText.vue";
 import { useLoad } from "../composables/useLoad";
 import { can } from "../session";
 import { isOverdue } from "../status";
@@ -75,8 +76,8 @@ usePageMeta(() => ({ title: title.value }));
 	<div v-else-if="!task" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid gap-8 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
-		<section class="min-w-0 space-y-2">
+	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
+		<section class="card min-w-0 space-y-4 p-5">
 			<div class="flex items-center justify-between">
 				<h2 class="text-lg-semibold text-ink-gray-9">{{ __("Updates") }}</h2>
 				<Button
@@ -90,7 +91,7 @@ usePageMeta(() => ({ title: title.value }));
 		</section>
 
 		<aside
-			class="space-y-6 text-base text-ink-gray-8 max-lg:order-first [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
+			class="card space-y-6 p-5 text-base text-ink-gray-8 max-lg:order-first [&_dt]:mb-1 [&_dt]:text-ink-gray-5"
 			:aria-label="__('Task details')"
 		>
 			<TaskStatus :task="task" @changed="reloadAll" />
@@ -107,7 +108,7 @@ usePageMeta(() => ({ title: title.value }));
 				</div>
 				<div>
 					<dt>{{ __("Priority") }}</dt>
-					<dd>{{ __(task.priority) }}</dd>
+					<dd><PriorityText :priority="task.priority" /></dd>
 				</div>
 				<div>
 					<dt>{{ __("Start") }}</dt>

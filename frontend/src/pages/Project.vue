@@ -126,7 +126,7 @@ usePageMeta(() => ({ title: title.value }));
 	<div v-else-if="!overview" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<div v-else class="grid gap-8 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_18rem]">
+	<div v-else class="grid items-start gap-5 p-5 lg:grid-cols-[minmax(0,1fr)_20rem]">
 		<Tabs class="min-w-0" :model-value="tab.value" @update:model-value="openTab">
 			<div class="relative">
 				<TabList>

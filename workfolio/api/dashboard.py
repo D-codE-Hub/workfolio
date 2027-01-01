@@ -2,6 +2,7 @@ import frappe
 from frappe import _
 
 from workfolio.api.access import check_access
+from workfolio.services import charts
 from workfolio.services.dashboard import get_figures, get_recent_updates, get_tasks_due_soon
 
 MONEY = ("total_value", "received", "outstanding", "credit")
@@ -16,6 +17,13 @@ def get_summary() -> dict:
 		"due_soon": get_tasks_due_soon(),
 		"recent_updates": get_recent_updates(),
 	}
+
+
+@frappe.whitelist()
+def get_charts() -> dict:
+	"""What the dashboard draws: money and work by month, projects by status, and who owes most."""
+	check_access()
+	return charts.get_charts()
 
 
 @frappe.whitelist()

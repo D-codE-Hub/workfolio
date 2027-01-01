@@ -16,7 +16,7 @@ an ordered, testable build. Where the two differ, this folder wins; every differ
 | [`api-contract.md`](./api-contract.md) | What the frontend may call: arguments, response fields and errors |
 | [`test-matrix.md`](./test-matrix.md) | Every required behaviour as a numbered scenario (TM-…) |
 | [`section-1-desk/`](./section-1-desk/) | Phases 0–5: the complete application, working in Frappe Desk |
-| [`section-2-frontend/`](./section-2-frontend/) | Phases 6–10: the new frontend, on top of the finished application |
+| [`section-2-frontend/`](./section-2-frontend/) | Phases 6–11: the new frontend, on top of the finished application |
 | [`run-phase.md`](./run-phase.md) | How a phase is built and tested, one section at a time |
 | [`progress.md`](./progress.md) | What is actually built, and departures found while building |
 | [`deferred-scope.md`](./deferred-scope.md) | What waits until after the MVP |
@@ -32,7 +32,7 @@ an ordered, testable build. Where the two differ, this folder wins; every differ
 
 | | Section 1 — Desk | Section 2 — Frontend |
 |---|---|---|
-| Phases | 0 to 5 | 6 to 10 |
+| Phases | 0 to 5 | 6 to 11 |
 | Aim | A complete, correct, working application | Faster and simpler daily screens |
 | Holds | DocTypes, rules, calculations, permissions, reports, print formats, API | Vue screens only |
 | Ends with | **1.0.0**, usable in Desk | **2.0.0** |
@@ -98,7 +98,7 @@ Phase numbers match the requirement document's Stages 0–10. Size is relative e
 
 ### Section 2 — Frontend
 
-Phases 7 to 10 are outlines. Phase 6 confirmed their order and the list of screens (PD-29).
+Phases 7 to 10 are outlines. Phase 11 was added after the release. Phase 6 confirmed their order and the list of screens (PD-29).
 
 | # | Phase | Delivers | Size | Milestone |
 |---|---|---|---|---|
@@ -107,12 +107,13 @@ Phases 7 to 10 are outlines. Phase 6 confirmed their order and the list of scree
 | 8 | [Tasks and documentation](./section-2-frontend/phase-08-tasks-documentation.md) | Daily work screens | L | **M4** daily work usable |
 | 9 | [Payments and reports](./section-2-frontend/phase-09-payments-reports.md) | Remaining screens | M | |
 | 10 | [Release](./section-2-frontend/phase-10-release.md) | Desk and frontend agreement, audit, release | M | **M5** 2.0.0 |
+| 11 | [Professional theme and charts](./section-2-frontend/phase-11-professional-ui.md) | One branded style, and a dashboard with charts | M | |
 
 ```mermaid
 flowchart LR
     P0[0 Foundation] --> P1[1 Clients + projects] --> P2[2 Tasks] --> P3[3 Documentation]
     P3 --> P4[4 Payments] --> P5[5 Reports] --> G{{Desk gate}}
-    G --> P6[6 Foundation] --> P7[7 Projects] --> P8[8 Tasks] --> P9[9 Payments] --> P10[10 Release]
+    G --> P6[6 Foundation] --> P7[7 Projects] --> P8[8 Tasks] --> P9[9 Payments] --> P10[10 Release] --> P11[11 Theme + charts]
 ```
 
 ## Architecture

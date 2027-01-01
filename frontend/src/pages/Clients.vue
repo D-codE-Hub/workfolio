@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
+import { Avatar, Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
 import { ref } from "vue";
 import { useRouter } from "vue-router";
 import { listRecords, type Filter } from "../api/records";
@@ -71,7 +71,7 @@ function loadPage(start: number, length: number) {
 		/>
 	</PageHeader>
 
-	<div class="space-y-3 px-5 py-4">
+	<div class="space-y-4 p-5">
 		<ListFilters
 			v-model:search="search"
 			v-model:values="filters"
@@ -89,7 +89,13 @@ function loadPage(start: number, length: number) {
 			@retry="list.reload"
 		>
 			<template #cell-client_name="{ row }">
-				<span class="truncate text-base-medium text-ink-gray-8">{{
+				<Avatar
+					size="md"
+					theme="violet"
+					:label="row.client_name"
+					aria-hidden="true"
+					class="mr-2"
+				/><span class="truncate text-base-medium text-ink-gray-8">{{
 					row.client_name
 				}}</span>
 			</template>

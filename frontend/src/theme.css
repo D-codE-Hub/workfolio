@@ -1,0 +1,79 @@
+/* Workfolio's look (PD-47). It gives frappe-ui's own tokens other values, so every component follows. */
+:root {
+	/* Indigo marks what acts: main buttons, switches, progress, the current screen. */
+	--surface-gray-10: #4f46e5;
+	--surface-gray-9: #4338ca;
+	--surface-gray-8: #3730a3;
+	--brand: #4f46e5;
+	--brand-soft: #eef0ff;
+
+	/* The shell around the page, and the sidebar on it. */
+	--canvas: #f4f4f8;
+	--surface-sidebar: var(--canvas);
+	--surface-gray-1: #fafafc;
+	--surface-gray-2: #f3f3f7;
+	--surface-gray-3: #eaeaf1;
+	--surface-gray-4: #dedee8;
+	--outline-gray-1: #ebebf1;
+	--outline-gray-2: #dfdfe8;
+	--ink-gray-5: #6a6a7c;
+	--ink-gray-6: #535364;
+	--ink-gray-7: #3b3b4a;
+	--ink-gray-8: #20202c;
+	--ink-gray-9: #111119;
+
+	--row-height: 3rem;
+
+	/* The statuses in a chart, told apart also by people who are colour-blind. Gray is for what has not begun. */
+	--status-gray: #8a94a3;
+	--status-blue: #257de0;
+	--status-amber: #f2a600;
+	--status-green: #0f9f8f;
+	--status-red: #d9485a;
+}
+
+/* Hints and notices are not actions, so they stay neutral. */
+[role="tooltip"],
+[data-sonner-toaster] {
+	--surface-gray-10: #20202c;
+	--surface-gray-9: #20202c;
+	--surface-gray-8: #3b3b4a;
+}
+
+[data-slot="desktop-shell"] {
+	background: var(--canvas);
+}
+
+/* The page floats on the shell as one sheet. */
+[data-slot="desktop-shell-content"] {
+	margin: 0.5rem 0.5rem 0.5rem 0;
+	border: 1px solid var(--outline-gray-2);
+	border-radius: var(--radius-7);
+	background: var(--surface-base);
+	box-shadow: 0 1px 3px rgb(17 17 25 / 0.05);
+}
+
+[data-slot="sidebar-item"][data-state="active"] {
+	--ink-gray-6: var(--brand);
+	--ink-gray-8: var(--brand);
+	font-weight: 500;
+}
+
+/* One group of content on the sheet. */
+.card {
+	border: 1px solid var(--outline-gray-1);
+	border-radius: var(--radius-7);
+	background: var(--surface-base);
+}
+
+@media print {
+	[data-slot="desktop-shell-content"] {
+		margin: 0;
+		border: 0;
+		box-shadow: none;
+	}
+
+	.card {
+		border: 0;
+	}
+}

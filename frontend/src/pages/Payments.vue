@@ -35,10 +35,10 @@ const COLUMNS: Column[] = [
 	{ key: "docstatus", label: __("Status"), width: "5.5rem" },
 	{ key: "amount", label: __("Amount"), width: "7.5rem", align: "right" },
 ];
-const FIGURES: [keyof Position, string][] = [
-	["received", __("Received")],
-	["outstanding", __("Outstanding")],
-	["credit", __("Credit")],
+const FIGURES: [keyof Position, string, string][] = [
+	["received", __("Received"), "lucide-banknote"],
+	["outstanding", __("Outstanding"), "lucide-hourglass"],
+	["credit", __("Credit"), "lucide-undo-2"],
 ];
 
 usePageMeta(() => ({ title: __("Payments") }));
@@ -63,8 +63,9 @@ const { data: position, error: positionError } = useLoad(
 	() => filters.value.project
 );
 const figures = computed(() =>
-	FIGURES.map(([key, label]) => ({
+	FIGURES.map(([key, label, icon]) => ({
 		label,
+		icon,
 		value: position.value ? formatMoney(position.value[key]) : "",
 	}))
 );
@@ -104,7 +105,7 @@ function openPayment(name: string) {
 		/>
 	</PageHeader>
 
-	<div class="space-y-6 px-5 py-4">
+	<div class="space-y-5 p-5">
 		<ErrorMessage v-if="positionError" :message="positionError as Error" />
 		<FigureGroup
 			v-else

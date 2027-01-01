@@ -9,6 +9,7 @@ import DueDate from "../components/DueDate.vue";
 import EmptyState from "../components/EmptyState.vue";
 import LinkField from "../components/LinkField.vue";
 import ListFilters from "../components/ListFilters.vue";
+import PriorityText from "../components/PriorityText.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useListQuery } from "../composables/useListQuery";
@@ -33,7 +34,7 @@ const COLUMNS: Column[] = [
 	{ key: "task_title", label: __("Task"), width: "2fr" },
 	{ key: "project_name", label: __("Project"), width: "1.5fr" },
 	{ key: "status", label: __("Status"), width: "6rem" },
-	{ key: "priority", label: __("Priority"), width: "5rem", wideOnly: true },
+	{ key: "priority", label: __("Priority"), width: "6rem", wideOnly: true },
 	{ key: "due_date", label: __("Due"), width: "7rem", align: "right" },
 ];
 
@@ -83,7 +84,7 @@ function getFilters(): Filter[] {
 		/>
 	</PageHeader>
 
-	<div class="space-y-3 px-5 py-4">
+	<div class="space-y-4 p-5">
 		<ListFilters
 			v-model:search="search"
 			v-model:values="filters"
@@ -116,6 +117,7 @@ function getFilters(): Filter[] {
 				<span class="truncate text-base-medium text-ink-gray-8">{{ row.task_title }}</span>
 			</template>
 			<template #cell-status="{ row }"><StatusBadge :status="row.status" /></template>
+			<template #cell-priority="{ row }"><PriorityText :priority="row.priority" /></template>
 			<template #cell-due_date="{ row }"
 				><DueDate :date="row.due_date" :overdue="isOverdue(row)"
 			/></template>

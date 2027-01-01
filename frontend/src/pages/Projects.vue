@@ -9,6 +9,7 @@ import DateText from "../components/DateText.vue";
 import EmptyState from "../components/EmptyState.vue";
 import ListFilters from "../components/ListFilters.vue";
 import MoneyText from "../components/MoneyText.vue";
+import ProgressCell from "../components/ProgressCell.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useListQuery } from "../composables/useListQuery";
@@ -41,7 +42,7 @@ const COLUMNS: Column[] = [
 	{ key: "start_date", label: __("Start"), width: "6rem", wideOnly: true },
 	{ key: "expected_end_date", label: __("Expected end"), width: "6.5rem", wideOnly: true },
 	{ key: "project_cost", label: __("Cost"), width: "8rem", align: "right", wideOnly: true },
-	{ key: "progress", label: __("Progress"), width: "4.5rem", align: "right" },
+	{ key: "progress", label: __("Progress"), width: "8rem" },
 ];
 
 usePageMeta(() => ({ title: __("Projects") }));
@@ -83,7 +84,7 @@ function loadPage(start: number, length: number) {
 		/>
 	</PageHeader>
 
-	<div class="space-y-3 px-5 py-4">
+	<div class="space-y-4 p-5">
 		<ListFilters
 			v-model:search="search"
 			v-model:values="filters"
@@ -114,7 +115,7 @@ function loadPage(start: number, length: number) {
 				><MoneyText :amount="row.project_cost"
 			/></template>
 			<template #cell-progress="{ row }">
-				<span class="tabular-nums">{{ row.figures.progress }}%</span>
+				<ProgressCell :progress="row.figures.progress" />
 			</template>
 			<template #empty>
 				<EmptyState

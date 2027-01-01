@@ -98,6 +98,7 @@ finds the proof. **(B)** marks a browser check, recorded in `progress.md`.
 | TM-R6 | Reports with no matching data show an empty result, not an error |
 | TM-R7 | The project progress report passes the TM-U8 marker test and shows no money |
 | TM-R8 | With 500 projects, 10,000 tasks and 2,000 payments, created inside a test and rolled back, each report and the dashboard respond within 2 seconds on the development machine |
+| TM-R9 | Each dashboard chart matches its definition in PD-48 to PD-50, and agrees with the figures of TM-R4 |
 
 ## X — Permissions · every phase, audited in 5
 
@@ -140,3 +141,4 @@ finds the proof. **(B)** marks a browser check, recorded in `progress.md`.
 | TM-F7 | A file can be attached, opened and removed by a permitted user |
 | TM-F8 | Two people editing one record: the second save is refused with a clear message |
 | TM-F9 | Every screen works at 1440 and 768 pixels wide, and with the keyboard **(B)** |
+| TM-F10 | Each chart shows the server's values, names its parts in text, and has its own loading, empty and error state |

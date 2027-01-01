@@ -80,7 +80,7 @@ function getPath(row: ReportRow, { record_doctype, record_field }: ReportColumn)
 	<div>
 		<!-- Focusable, so the keyboard can scroll it sideways (TM-F9). -->
 		<div
-			class="overflow-x-auto rounded-4 border border-outline-gray-1 focus-visible:outline focus-visible:outline-2 focus-visible:outline-outline-gray-4 print:overflow-visible print:border-0"
+			class="card overflow-x-auto focus-visible:outline focus-visible:outline-2 focus-visible:outline-outline-gray-4 print:overflow-visible"
 			tabindex="0"
 			role="region"
 			:aria-label="__('Report')"

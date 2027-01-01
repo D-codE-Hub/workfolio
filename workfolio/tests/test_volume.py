@@ -11,7 +11,7 @@ from frappe.desk.search import search_link
 from frappe.tests import IntegrationTestCase
 from frappe.utils import getdate, now_datetime, today
 
-from workfolio.api.dashboard import get_card, get_summary
+from workfolio.api.dashboard import get_card, get_charts, get_summary
 from workfolio.api.project import get_overview, get_summaries
 from workfolio.services.permissions import USER
 from workfolio.tests.factories import make_client, make_user
@@ -38,6 +38,7 @@ class TestVolume(IntegrationTestCase):
 		"""TM-R8: as a WF User, because Administrator skips the permission checks that also take time."""
 		calls = {report: lambda report=report: run(report, {}) for report in REPORTS}
 		calls["dashboard"] = get_summary
+		calls["dashboard charts"] = get_charts
 		calls["number card"] = lambda: get_card({"figure": "outstanding"})
 		calls["project overview"] = lambda: get_overview(self.projects[0])
 		calls["page of summaries"] = lambda: get_summaries(self.projects[:100])

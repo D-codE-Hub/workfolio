@@ -29,10 +29,10 @@ const userMenu = [
 		<SidebarHeader
 			title="Workfolio"
 			:subtitle="session.boot?.user.full_name"
-			:logo="LOGO"
 			:menu-items="userMenu"
+			:logo="LOGO"
 		/>
-		<div class="flex-1 space-y-0.5 overflow-y-auto px-2 pt-1">
+		<div class="flex-1 space-y-1 overflow-y-auto px-2 pt-3">
 			<SidebarItem
 				v-for="screen in getScreens()"
 				:key="screen.route"

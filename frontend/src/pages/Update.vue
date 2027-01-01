@@ -132,15 +132,15 @@ usePageMeta(() => ({ title: title.value }));
 	<div v-else-if="form.loading.value" class="flex justify-center py-16">
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
-	<form v-else :id="FORM_ID" class="px-5 py-6" @submit.prevent="save">
+	<form v-else :id="FORM_ID" class="p-5" @submit.prevent="save">
 		<div ref="top"><ErrorMessage class="mb-4" :message="error as Error" /></div>
 		<!-- Not disabled while saving: an editor that is switched off and on reports a change nobody made. -->
 		<fieldset
 			:disabled="isReadonly"
 			:inert="saving"
-			class="grid min-w-0 gap-8 lg:grid-cols-[minmax(0,1fr)_18rem]"
+			class="grid min-w-0 items-start gap-5 lg:grid-cols-[minmax(0,1fr)_20rem]"
 		>
-			<div class="min-w-0 space-y-6">
+			<div class="card min-w-0 space-y-6 p-5">
 				<LinkField
 					v-if="!task"
 					v-model="values.task"
@@ -185,7 +185,7 @@ usePageMeta(() => ({ title: title.value }));
 				</div>
 			</div>
 
-			<div class="space-y-6 max-lg:order-first">
+			<div class="card space-y-6 p-5 max-lg:order-first">
 				<section class="space-y-2 rounded-4 border border-outline-gray-1 p-3">
 					<Switch v-model="isVisible" :label="__('Client-visible')" />
 					<p class="text-p-sm text-ink-gray-6" aria-live="polite">

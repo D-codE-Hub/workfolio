@@ -55,6 +55,7 @@ class TestAccess(IntegrationTestCase):
 		cls.outsider = make_user("Desk User")
 		cls.calls = {
 			dashboard.get_summary: {},
+			dashboard.get_charts: {},
 			dashboard.get_card: {"filters": {"figure": "received"}},
 			project.get_overview: {"project": cls.task.project},
 			project.get_summaries: {"projects": [cls.task.project]},
@@ -259,6 +260,27 @@ class TestOtherResponses(IntegrationTestCase):
 		)
 		self.assertEqual(set(summary["recent_updates"][0]), UPDATE)
 		self.assertEqual(set(dashboard.get_card({"figure": "credit"})), {"value", "fieldtype"})
+
+	def test_charts(self):
+		"""TM-A4"""
+		make_project(project_cost=1000)
+		charts = dashboard.get_charts()
+		self.assertEqual(
+			{name: set(rows[0]) for name, rows in charts.items()},
+			{
+				"received_by_month": {"month", "amount"},
+				"completed_by_month": {"month", "tasks"},
+				"projects_by_status": {"status", "projects"},
+				"most_outstanding": {
+					"name",
+					"project_name",
+					"client_name",
+					"project_cost",
+					"received",
+					"outstanding",
+				},
+			},
+		)
 
 	def test_task_report(self):
 		"""TM-U8 covers what it must not contain, on the service behind it."""

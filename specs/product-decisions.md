@@ -106,3 +106,12 @@ one is confirmed or altered.
 | PD-44 | What does the Workfolio icon on the apps screen open from 2.0.0? | The frontend, at `/workfolio`. Desk stays supported at `/desk/workfolio`. This ends PD-32 | Low | Confirmed 2027-01-01 |
 | PD-45 | Where are a clean install and the upgrade from 1.0.0 tested? | In CI, on a site that is thrown away. No new site is created on this machine, as PD-25 says | Low | Confirmed 2027-01-01 |
 | PD-46 | What do the release screenshots show? | Invented sample records on the site of PD-25. They stay, because submitted payments cannot be deleted | Low | Confirmed 2027-01-01 |
+
+## Before Phase 11
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-47 | What does the frontend look like? | Indigo as the one accent, a light sidebar, and the page as one white sheet. A first version in the logo's teal with a dark sidebar was refused by the owner on 2027-01-01. Status colours stay as they were | Low | Proposed |
+| PD-48 | What do the month charts count? | The last 12 calendar months, this one included, and empty months as zero. Submitted payments by payment date, and completed tasks by completed date. Cancelled projects count, as in the figures *Received* and *Completed tasks* | Low | Proposed |
+| PD-49 | Which projects are under *Most outstanding*? | The 5 that owe most, without cancelled ones (PD-19) and those that owe nothing | Low | Proposed |
+| PD-50 | Which projects does the status chart count? | All of them, cancelled ones included, so the statuses add up to *Projects* | Low | Proposed |

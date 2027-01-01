@@ -25,6 +25,8 @@ const props = defineProps<{
 	loading: boolean;
 	error: unknown;
 	hasMore: boolean;
+	/** On a card that is already there, such as one with a heading. */
+	plain?: boolean;
 }>();
 const emit = defineEmits<{ open: [row: Row]; loadMore: []; retry: [] }>();
 defineSlots<
@@ -55,7 +57,7 @@ function getText(row: Row, column: Column): string {
 </script>
 
 <template>
-	<div :aria-busy="loading">
+	<div :class="!plain && 'card overflow-hidden p-2'" :aria-busy="loading">
 		<List
 			v-if="rows.length || isFirstLoad"
 			:columns="templates"
@@ -74,7 +76,7 @@ function getText(row: Row, column: Column): string {
 				<ListRow
 					v-for="index in SKELETON_ROWS"
 					:key="index"
-					class="h-11"
+					class="h-[--row-height]"
 					data-state="loading"
 				>
 					<ListCell
@@ -87,7 +89,7 @@ function getText(row: Row, column: Column): string {
 				</ListRow>
 			</template>
 			<ListRows v-else v-slot="{ item, value }" :items="rows">
-				<ListRow :value="value" class="h-11" @click="emit('open', item)">
+				<ListRow :value="value" class="h-[--row-height]" @click="emit('open', item)">
 					<ListCell
 						v-for="column in columns"
 						:key="column.key"
