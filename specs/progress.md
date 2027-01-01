@@ -143,6 +143,8 @@ Numbered by slice, for example "3.1: …".
 - **11.4:** The status ring is drawn by the app, because the donut of frappe-ui prints shares it calculates in the browser (TM-F6).
 - **11.4:** The README's screenshots were taken again as Administrator. The dashboard's is cut above the lower charts, because
   older demo records follow. Desk's shows *Flow*, which belongs to another app on the site.
-- **After 11:** Every table has the `ListFooter` of frappe-ui: 20, 50 or 100 rows, *Load more*, and how many rows of the total are
-  showing. It comes from `frappe-ui/experimental`, which may change between releases, so frappe-ui stays pinned. The server still sends a
+- **After 11:** Every table has pagination like the `ListFooter` of frappe-ui: 20, 50 or 100 rows, *Load more*, and how many rows of the
+  total are showing. It is built from `TabButtons` and `Button`, because `ListFooter` is still experimental. The server still sends a
   whole report at once. *Tasks due soon* on the dashboard is a summary and has none.
+- **After 11:** In `yarn dev` the charts did not load, because Vite bundles packages in advance and frappe-ui is source.
+  `vite.config.ts` now leaves frappe-ui out of that. A build was never affected.
