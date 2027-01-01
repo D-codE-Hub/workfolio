@@ -84,17 +84,19 @@ it("shows credit in place of outstanding", async () => {
 	expect(details).not.toContain("Outstanding");
 });
 
-it("opens the tab in the address, and adds a payment in Desk for this project", async () => {
-	const openTab = vi.spyOn(window, "open").mockReturnValue(null);
-	serve({ body: { message: OVERVIEW } }, { body: { message: PAYMENTS } });
+it("opens the tab in the address, and the form for a payment of this project", async () => {
+	serve(
+		{ body: { message: OVERVIEW } },
+		{ body: { message: PAYMENTS } },
+		{ body: { message: [{ client_name: "Acme" }] } }
+	);
 	const page = await open("?tab=payments");
 	const rows = page.findAll('button[data-slot="list-row"]').map((row) => row.text());
 	expect(rows[0]).toContain("Cancelled");
 	expect(rows[1]).toContain("Submitted");
 	await page.findAll("button").find((one) => one.text() === "New payment")!.trigger("click");
-	expect(openTab).toHaveBeenCalledWith(
-		"/desk/wf-payment/new?project=WF-PRJ-0001",
-		"_blank",
-		"noopener"
-	);
+	await flushPromises();
+	const dialog = document.querySelector('[role="dialog"]')!;
+	expect(dialog.textContent).toContain("New payment");
+	expect(dialog.textContent).toContain("Website");
 });

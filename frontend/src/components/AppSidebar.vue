@@ -25,7 +25,7 @@ const userMenu = [
 </script>
 
 <template>
-	<Sidebar :aria-label="__('Main')">
+	<Sidebar class="print:hidden" :aria-label="__('Main')">
 		<SidebarHeader
 			title="Workfolio"
 			:subtitle="session.boot?.user.full_name"

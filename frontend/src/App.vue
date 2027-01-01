@@ -9,7 +9,7 @@ import { session } from "./session";
 
 <template>
 	<FrappeUIProvider>
-		<div class="h-screen bg-surface-base text-ink-gray-8">
+		<div class="h-screen print:h-auto bg-surface-base text-ink-gray-8">
 			<DesktopShell v-if="session.boot">
 				<template #sidebar><AppSidebar /></template>
 				<RouterView />

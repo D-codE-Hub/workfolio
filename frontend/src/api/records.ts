@@ -50,6 +50,23 @@ export function searchLink(
 	return post<LinkOption[]>("frappe.desk.search.search_link", { doctype, txt: text, filters });
 }
 
+const TITLE_FIELDS = {
+	"WF Client": "client_name",
+	"WF Project": "project_name",
+	"WF Task": "task_title",
+} as const;
+
+/** Of a record known by its number only, as in an address. The number itself when there is no such record. */
+export async function readTitle(doctype: keyof typeof TITLE_FIELDS, name: string): Promise<string> {
+	const field = TITLE_FIELDS[doctype];
+	const [row] = await listRecords<Record<string, string>>(doctype, {
+		fields: [field],
+		filters: [["name", "=", name]],
+		length: 1,
+	});
+	return row?.[field] ?? name;
+}
+
 export function readRecord<Type extends DocType>(
 	doctype: Type,
 	name: string

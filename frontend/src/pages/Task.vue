@@ -3,12 +3,12 @@
 import { Breadcrumbs, Button, LoadingIndicator, PageHeader, usePageMeta } from "frappe-ui";
 import { computed, defineAsyncComponent, ref } from "vue";
 import { useRouter } from "vue-router";
+import { getClientPdfUrl } from "../api/reports";
 import { readTask } from "../api/tasks";
 import DateText from "../components/DateText.vue";
 import DueDate from "../components/DueDate.vue";
 import ErrorState from "../components/ErrorState.vue";
 import { useLoad } from "../composables/useLoad";
-import { getTaskReportUrl } from "../desk";
 import { can } from "../session";
 import { isOverdue } from "../status";
 import { __ } from "../translate";
@@ -60,7 +60,7 @@ usePageMeta(() => ({ title: title.value }));
 				:label="__('Client report')"
 				icon-left="lucide-file-text"
 				:tooltip="__('Opens the PDF. It holds client-visible updates only.')"
-				:href="getTaskReportUrl(name)"
+				:href="getClientPdfUrl('WF Task', name)"
 			/>
 			<Button
 				v-if="can('write', 'WF Task')"

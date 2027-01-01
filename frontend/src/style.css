@@ -1,1 +1,23 @@
 @import "frappe-ui/style.css";
+
+/* The shell is one screen high and scrolls inside. On paper it has to be as long as its content. */
+@media print {
+	[data-slot="desktop-shell"],
+	[data-slot="desktop-shell-content"],
+	[data-slot="scroll-area"],
+	[data-slot="scroll-area-viewport"] {
+		display: block !important;
+		height: auto !important;
+		overflow: visible !important;
+	}
+
+	[data-slot="desktop-shell-content"] > header,
+	[data-slot="desktop-shell-content"] > :has(> header) {
+		display: none;
+	}
+
+	@page {
+		size: A4 landscape;
+		margin: 12mm;
+	}
+}

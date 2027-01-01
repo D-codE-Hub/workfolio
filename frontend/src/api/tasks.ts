@@ -1,5 +1,5 @@
 /** Tasks together with their project's name, which the record itself does not hold. */
-import { listRecords, readRecord, type Filter } from "./records";
+import { listRecords, readRecord, readTitle, type Filter } from "./records";
 import type { Task } from "./types";
 
 export type TaskListRow = Pick<
@@ -40,15 +40,5 @@ export function listTasks(
 
 export async function readTask(name: string): Promise<Task & { project_name: string }> {
 	const task = await readRecord("WF Task", name);
-	return { ...task, project_name: await readProjectName(task.project) };
-}
-
-/** The number itself when there is no such project, as in an old address. */
-export async function readProjectName(project: string): Promise<string> {
-	const [row] = await listRecords<{ project_name: string }>("WF Project", {
-		fields: ["project_name"],
-		filters: [["name", "=", project]],
-		length: 1,
-	});
-	return row?.project_name ?? project;
+	return { ...task, project_name: await readTitle("WF Project", task.project) };
 }

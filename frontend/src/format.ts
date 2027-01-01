@@ -24,6 +24,13 @@ export function formatMoney(amount: number): string {
 	return new Intl.NumberFormat(LOCALES[number_format ?? ""] ?? "en-US", style).format(amount);
 }
 
+/** The words of a formatted text, each paragraph on its own line. */
+export function toPlainText(html: string): string {
+	const { body } = new DOMParser().parseFromString(html, "text/html");
+	body.querySelectorAll("p, li, div, br, h1, h2, h3, tr").forEach((block) => block.after("\n"));
+	return body.textContent!.replace(/\n\s*/g, "\n").trim();
+}
+
 export function formatSize(bytes: number): string {
 	if (bytes < 1024) return `${bytes} B`;
 	const isSmall = bytes < 1024 * 1024;

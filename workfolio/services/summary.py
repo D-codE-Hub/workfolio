@@ -78,5 +78,6 @@ def money_figures(cost: float, received: float) -> dict:
 	return {
 		"received": received,
 		"outstanding": max(balance, 0),
-		"credit": max(-balance, 0),
+		# 0 first, because Python keeps the first of two equals and -balance can be -0.0.
+		"credit": max(0, -balance),
 	}

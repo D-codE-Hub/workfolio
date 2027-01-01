@@ -1,6 +1,6 @@
 /** The statuses, and the one map from each to its colour, the same as Desk's. A new status shows in gray. */
 import type { BadgeProps } from "frappe-ui";
-import type { Priority, ProjectStatus, Task, TaskStatus } from "./api/types";
+import type { PaymentMode, Priority, ProjectStatus, Task, TaskStatus } from "./api/types";
 
 export type Theme = NonNullable<BadgeProps["theme"]>;
 
@@ -20,6 +20,8 @@ export const OPEN_TASK_STATUSES: TaskStatus[] = ["To Do", "In Progress", "On Hol
 export const TASK_STATUSES: TaskStatus[] = [...OPEN_TASK_STATUSES, "Completed", "Cancelled"];
 
 export const PRIORITIES: Priority[] = ["Low", "Medium", "High", "Urgent"];
+
+export const PAYMENT_MODES: PaymentMode[] = ["Bank Transfer", "UPI", "Cash", "Other"];
 
 /** By `docstatus`, which is the only status a payment has. */
 export const PAYMENT_STATUSES = ["Draft", "Submitted", "Cancelled"] as const;

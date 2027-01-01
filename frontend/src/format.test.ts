@@ -1,5 +1,5 @@
 import { beforeEach, expect, it } from "vitest";
-import { formatDate, formatMoney } from "./format";
+import { formatDate, formatMoney, toPlainText } from "./format";
 import { setBoot } from "./session";
 import { makeBoot } from "./test/boot";
 
@@ -19,4 +19,9 @@ it("writes money in the site's currency and grouping", () => {
 	expect(formatMoney(1234567.5)).toBe("$1,234,567.50");
 	setBoot(makeBoot("user", { currency: null, number_format: "#,###.##" }));
 	expect(formatMoney(5)).toBe("5.00");
+});
+
+it("takes the words out of formatted text, and runs nothing in it", () => {
+	expect(toPlainText("<p>One <b>two</b></p><ul><li>Three</li></ul><p></p>")).toBe("One two\nThree");
+	expect(toPlainText("a &lt;b&gt;")).toBe("a <b>");
 });

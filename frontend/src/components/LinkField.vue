@@ -17,6 +17,8 @@ const props = defineProps<{
 	required?: boolean;
 	/** For a filter: the label is only read aloud, and this option empties the field. */
 	emptyLabel?: string;
+	/** Shows a filter's label too. */
+	showLabel?: boolean;
 }>();
 const model = defineModel<string>({ required: true });
 
@@ -37,7 +39,9 @@ const options = computed(() => {
 	const known = [chosen.value, props.selected].find((option) => option?.value === value);
 	const isMissing = value && !found.value.some((option) => option.value === value);
 	const all = isMissing ? [known ?? { value }, ...found.value] : found.value;
-	return props.emptyLabel ? [emptyOption(props.emptyLabel), ...all.map(toOption)] : all.map(toOption);
+	return props.emptyLabel
+		? [emptyOption(props.emptyLabel), ...all.map(toOption)]
+		: all.map(toOption);
 });
 
 const searchLater = debounce(search, 250);
@@ -91,7 +95,7 @@ function toOption({ value, label }: LinkOption) {
 		:filterable="false"
 		:loading="searching && !found.length"
 		:label="label"
-		:class="emptyLabel && HIDDEN_LABEL"
+		:class="emptyLabel && !showLabel && HIDDEN_LABEL"
 		:placeholder="placeholder"
 		:required="required"
 		:empty-text="failed ? __('The search failed. Try again.') : __('No match')"

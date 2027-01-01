@@ -3,8 +3,8 @@
 import { Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
 import { computed, ref } from "vue";
 import { useRouter } from "vue-router";
-import type { Filter } from "../api/records";
-import { listTasks, readProjectName } from "../api/tasks";
+import { readTitle, type Filter } from "../api/records";
+import { listTasks } from "../api/tasks";
 import DueDate from "../components/DueDate.vue";
 import EmptyState from "../components/EmptyState.vue";
 import LinkField from "../components/LinkField.vue";
@@ -47,7 +47,7 @@ const { rows, loading, error, hasMore } = list;
 
 /** The address holds only the project's number. */
 const { data: projectName } = useLoad(
-	async () => (filters.value.project ? readProjectName(filters.value.project) : null),
+	async () => (filters.value.project ? readTitle("WF Project", filters.value.project) : null),
 	() => filters.value.project
 );
 const project = computed(() =>

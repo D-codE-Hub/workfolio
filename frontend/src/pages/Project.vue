@@ -17,9 +17,9 @@ import type { DocType } from "../api/types";
 import { getProjectOverview } from "../api/workfolio";
 import ErrorState from "../components/ErrorState.vue";
 import { useLoad } from "../composables/useLoad";
-import { createInDesk } from "../desk";
 import { can } from "../session";
 import { __ } from "../translate";
+import PaymentDialog from "./PaymentDialog.vue";
 import ProjectDetails from "./ProjectDetails.vue";
 import ProjectDialog from "./ProjectDialog.vue";
 import ProjectPayments from "./ProjectPayments.vue";
@@ -79,6 +79,7 @@ const client = computed(
 );
 const isDialogOpen = ref(false);
 const isTaskDialogOpen = ref(false);
+const isPaymentDialogOpen = ref(false);
 /** Counts the tasks added here. A new number makes the open list read its rows again. */
 const addedTasks = ref(0);
 
@@ -89,12 +90,11 @@ function openTab(value: string | number) {
 	router.replace({ query: value === TABS[0].value ? {} : { tab: value } });
 }
 
-/** Payments are made in Desk until their form is built (PD-34). */
 function create({ doctype }: Tab) {
 	if (doctype === "WF Task") isTaskDialogOpen.value = true;
 	else if (doctype === "WF Task Update")
 		router.push(`/tasks/updates/new?project=${encodeURIComponent(props.name)}`);
-	else createInDesk(doctype, { project: props.name });
+	else isPaymentDialogOpen.value = true;
 }
 
 function showNewTask() {
@@ -165,5 +165,10 @@ usePageMeta(() => ({ title: title.value }));
 		:name="null"
 		:project="{ value: name, label: title }"
 		@saved="showNewTask"
+	/>
+	<PaymentDialog
+		v-model:open="isPaymentDialogOpen"
+		:project="{ value: name, label: title }"
+		@saved="router.push(`/payments/${encodeURIComponent($event)}`)"
 	/>
 </template>

@@ -89,3 +89,12 @@ one is confirmed or altered.
 | PD-37 | Which tasks does the task list open with? | Those To Do, In Progress or On Hold, the earliest due date first and overdue ones in red. Other statuses are a filter | Low | Confirmed 2027-01-01 |
 | PD-38 | How is a task's status changed? | On its page, from a menu or with *Mark complete*. A completed task has only *Reopen*, which always asks for a reason | Low | Confirmed 2027-01-01 |
 | PD-39 | What happens to unsaved text when the update form is closed? | The browser asks first. No draft is stored. A failed save and an expired session keep the text | Low | Confirmed 2027-01-01 |
+
+## Before Phase 9
+
+| ID | Question | Proposed default | Cost to change | Status |
+|---|---|---|---|---|
+| PD-40 | What does a payment in the list open? | A page of its own, with its details, actions, and links between a cancelled payment and its correction. New payments and drafts are edited in a dialog | Low | Confirmed 2027-01-01 |
+| PD-41 | How is a new payment saved? | As a draft, which then opens. *Submit* is a second step, and its question names the amount and project | Low | Confirmed 2027-01-01 |
+| PD-42 | Which totals stand above the payment list? | Received, outstanding and credit of all projects, as on the dashboard, or of the project the list is filtered by. Other filters do not change them | Low | Confirmed 2027-01-01 |
+| PD-43 | How is a report printed in the frontend? | With the browser's print window, which also saves a PDF. Excel and CSV are exported by Frappe | Low | Confirmed 2027-01-01 |

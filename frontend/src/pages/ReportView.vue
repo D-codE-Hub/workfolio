@@ -1,0 +1,99 @@
+<script setup lang="ts">
+/** One report: its filters, its rows, and its export and print. The slot is for choosing another. */
+import { Button, LoadingIndicator, PageHeader, PageHeaderTitle } from "frappe-ui";
+import { computed, ref } from "vue";
+import { readTitle } from "../api/records";
+import { getExportUrl, runReport } from "../api/reports";
+import EmptyState from "../components/EmptyState.vue";
+import ErrorState from "../components/ErrorState.vue";
+import ReportFilters from "../components/ReportFilters.vue";
+import ReportTable from "../components/ReportTable.vue";
+import { useListQuery } from "../composables/useListQuery";
+import { useLoad } from "../composables/useLoad";
+import { formatDate } from "../format";
+import type { Report } from "../reports";
+import { __ } from "../translate";
+
+const props = defineProps<{ report: Report }>();
+
+const { filters } = useListQuery(props.report.filters.map(({ key }) => key));
+const applied = computed(() =>
+	Object.fromEntries(Object.entries(filters.value).filter(([, value]) => value))
+);
+const key = () => JSON.stringify(applied.value);
+
+const {
+	data: result,
+	error,
+	reload,
+} = useLoad(() => runReport(props.report.name, applied.value), key);
+const { data: titles } = useLoad(readTitles, key);
+
+const table = ref<InstanceType<typeof ReportTable> | null>(null);
+
+/** The address holds only the numbers of the chosen records. */
+async function readTitles(): Promise<Record<string, string>> {
+	const chosen = props.report.filters.filter(
+		({ doctype, key }) => doctype && applied.value[key]
+	);
+	const entries = chosen.map(async ({ doctype, key }) => [
+		key,
+		await readTitle(doctype!, applied.value[key]),
+	]);
+	return Object.fromEntries(await Promise.all(entries));
+}
+
+/** For the printed page, where the filters themselves are hidden. */
+const description = computed(() =>
+	props.report.filters
+		.filter(({ key }) => applied.value[key])
+		.map(({ key, label, doctype, options }) => {
+			const value = applied.value[key];
+			if (doctype) return `${label}: ${titles.value?.[key] ?? value}`;
+			return `${label}: ${options ? __(value) : formatDate(value)}`;
+		})
+		.join(" · ")
+);
+</script>
+
+<template>
+	<PageHeader>
+		<PageHeaderTitle :title="__('Reports')" />
+		<div v-if="result?.result.length" class="flex shrink-0 gap-2">
+			<Button
+				v-for="type in (['Excel', 'CSV'] as const)"
+				:key="type"
+				:label="type"
+				icon-left="lucide-download"
+				:aria-label="__('Export as {0}', [type])"
+				:href="getExportUrl(report.name, applied, type)"
+			/>
+			<Button :label="__('Print')" icon-left="lucide-printer" @click="table!.print()" />
+		</div>
+	</PageHeader>
+
+	<div class="space-y-4 px-5 py-4 print:p-0">
+		<slot />
+		<header class="hidden print:block">
+			<h1 class="text-xl-semibold text-ink-gray-9">{{ report.label }}</h1>
+			<p v-if="description" class="mt-1 text-base text-ink-gray-6">{{ description }}</p>
+		</header>
+		<ReportFilters
+			v-model="filters"
+			class="print:hidden"
+			:filters="report.filters"
+			:titles="titles ?? {}"
+		/>
+		<ErrorState v-if="error" :error="error" @retry="reload" />
+		<div v-else-if="!result" class="flex justify-center py-16">
+			<LoadingIndicator class="size-5 text-ink-gray-5" />
+		</div>
+		<EmptyState
+			v-else-if="!result.result.length"
+			icon="lucide-chart-column"
+			:title="__('Nothing to show')"
+			:message="__('No record matches these filters.')"
+		/>
+		<ReportTable v-else ref="table" :report="result" />
+	</div>
+</template>

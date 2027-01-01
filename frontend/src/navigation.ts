@@ -9,8 +9,6 @@ export interface Screen {
 	route: string;
 	/** Shown to users who may read these records. */
 	doctype: DocType;
-	/** Where Desk has the same thing. */
-	desk: string;
 }
 
 export const SCREENS: Screen[] = [
@@ -19,42 +17,36 @@ export const SCREENS: Screen[] = [
 		icon: "lucide-layout-dashboard",
 		route: "/dashboard",
 		doctype: "WF Project",
-		desk: "/desk/workfolio",
 	},
 	{
 		label: __("Projects"),
 		icon: "lucide-folder-kanban",
 		route: "/projects",
 		doctype: "WF Project",
-		desk: "/desk/wf-project",
 	},
 	{
 		label: __("Tasks"),
 		icon: "lucide-list-checks",
 		route: "/tasks",
 		doctype: "WF Task",
-		desk: "/desk/wf-task",
 	},
 	{
 		label: __("Clients"),
 		icon: "lucide-users",
 		route: "/clients",
 		doctype: "WF Client",
-		desk: "/desk/wf-client",
 	},
 	{
 		label: __("Payments"),
 		icon: "lucide-wallet",
 		route: "/payments",
 		doctype: "WF Payment",
-		desk: "/desk/wf-payment",
 	},
 	{
 		label: __("Reports"),
 		icon: "lucide-chart-column",
 		route: "/reports",
 		doctype: "WF Project",
-		desk: "/desk/workfolio",
 	},
 ];
 

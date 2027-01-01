@@ -7,6 +7,7 @@ import frappe
 from frappe.api.v1 import update_doc
 from frappe.client import delete, get_list, set_value
 from frappe.desk.form.load import run_onload
+from frappe.desk.query_report import export_query, run
 from frappe.permissions import add_user_permission
 from frappe.tests import IntegrationTestCase
 from frappe.utils import add_days, today
@@ -14,7 +15,15 @@ from frappe.utils import add_days, today
 from workfolio.api import dashboard, project, report, session, task
 from workfolio.services.dashboard import LIST_LENGTH
 from workfolio.services.permissions import ROLES, USER
-from workfolio.tests.factories import make_file, make_payment, make_project, make_task, make_update, make_user
+from workfolio.tests.factories import (
+	make_client,
+	make_file,
+	make_payment,
+	make_project,
+	make_task,
+	make_update,
+	make_user,
+)
 
 FIGURES = {
 	"total_tasks",
@@ -275,6 +284,47 @@ class TestOtherResponses(IntegrationTestCase):
 				order_by="due_order asc, creation desc, name desc",
 			)
 		self.assertEqual([row.name for row in rows], [sooner, later, undated])
+
+	def test_payments_are_listed_with_their_names(self):
+		"""TM-F5: the payment list of the frontend, searched by the title of a linked record."""
+		project = make_project("Findable Shop").name
+		payment = make_payment(project=project).name
+		make_payment(project=project).submit()
+		with self.set_user(self.user):
+			rows = get_list(
+				"WF Payment",
+				fields=[
+					"name",
+					"project.project_name as project_name",
+					"client.client_name as client_name",
+				],
+				filters=[["docstatus", "=", 0], ["project", "=", project]],
+				or_filters=[
+					["project.project_name", "like", "%Findable%"],
+					["client.client_name", "like", "%Findable%"],
+				],
+			)
+		self.assertEqual(
+			[dict(row) for row in rows],
+			[{"name": payment, "project_name": "Findable Shop", "client_name": "Test Client"}],
+		)
+
+	def test_a_report_with_totals_and_its_export(self):
+		"""TM-R1, TM-X3: the last row is a list of cells, and the export is a file of the same rows."""
+		client = make_client("Report Client").name
+		make_project(client=client, project_cost=70)
+		name, filters = "WF Project Payment Summary", {"client": client}
+		with self.set_user(self.user):
+			result = run(name, filters)
+			form = {"report_name": name, "file_format_type": "CSV", "filters": json.dumps(filters)}
+			with patch.object(frappe.local, "form_dict", frappe._dict(form)):
+				export_query()
+		self.assertTrue(result["add_total_row"])
+		row, total = result["result"]
+		self.assertEqual((row["client"], row["project_cost"]), (client, 70))
+		self.assertEqual(len(total), len(result["columns"]))
+		self.assertEqual(total[2], 70)
+		self.assertIn("Report Client", frappe.response["filecontent"].decode())
 
 	def test_a_stale_save_is_refused(self):
 		"""The contract's rule for two people editing one record: send back `modified`, and it is checked."""

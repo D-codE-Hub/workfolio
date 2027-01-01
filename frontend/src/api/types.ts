@@ -179,7 +179,20 @@ export interface LinkOption {
 	description?: string;
 }
 
+export interface ReportColumn {
+	fieldname: string;
+	label: string;
+	fieldtype: string;
+	/** The cell opens this kind of record, whose number is in the row's `record_field`. */
+	record_doctype?: DocType;
+	record_field?: string;
+}
+
+export type ReportRow = Record<string, unknown>;
+
 export interface ReportResult {
-	columns: { fieldname: string; label: string; fieldtype: string; options?: string }[];
-	result: Record<string, unknown>[];
+	columns: ReportColumn[];
+	/** With `add_total_row`, the last one is a list of cells in the order of the columns. */
+	result: (ReportRow | unknown[])[];
+	add_total_row: boolean | 0 | 1;
 }

@@ -150,14 +150,14 @@ in the [domain model](./domain-model.md).
 | Delete | `frappe.client.delete` with `doctype` and `name`. WF Manager only |
 | Submit a payment | `frappe.client.submit` with `doc`, the whole record as it was read |
 | Cancel a payment | `frappe.client.cancel` with `doctype` and `name` |
-| Amend a payment | Create a WF Payment with the corrected values and `amended_from`, the cancelled payment's number |
+| Amend a payment | Create a WF Payment with the corrected values and `amended_from`, the cancelled payment's number. Offer it once: first look for a payment whose `amended_from` is this one |
 | List attachments | `frappe.client.get_list` of `File`, filtered by `attached_to_doctype`, `attached_to_name` and `attached_to_field` *is not set*. Without the last one, images inside a text are listed too |
 | Remove a file | `frappe.client.delete` with `doctype` `File`. Needs write access to the record, so a WF User may do it |
 | List steps of several updates | `frappe.client.get_list` of `WF Task Update Step` with `parent` `WF Task Update`, filtered by `parent` and `parenttype`, ordered by `idx` |
 | Change steps | Send the whole list as `steps` in the update. A step sent with its `name` is kept, one without is new, and one left out is deleted. The order sent is the order stored |
 | Attach a file | `POST /api/method/upload_file` with `file`, `doctype`, `docname` and **`is_private=1`** |
-| Run a report | `frappe.desk.query_report.run` with `report_name` and `filters` |
-| Export a report | `frappe.desk.query_report.export_query` |
+| Run a report | `frappe.desk.query_report.run` with `report_name` and `filters`. Returns `columns`, `result` and `add_total_row`. If that is true, the last row is a list of cells and not an object, and a total of zero in it is an empty text |
+| Export a report | `GET frappe.desk.query_report.export_query` with `report_name`, `filters` and `file_format_type`, `Excel` or `CSV` |
 | Client PDF | `GET /api/method/frappe.utils.print_format.download_pdf` with `doctype`, `name` and `format`: `WF Task Completion` or `WF Project Progress` |
 
 - **`/api/resource` works too**, with the same rules. The frontend does not use it, because it answers in `data` and

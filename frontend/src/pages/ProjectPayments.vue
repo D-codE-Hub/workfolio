@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** Every payment of one project, newest first. Only submitted ones count in the figures. */
+import { useRouter } from "vue-router";
 import { listRecords } from "../api/records";
 import type { Payment } from "../api/types";
 import DateText from "../components/DateText.vue";
@@ -8,13 +9,13 @@ import MoneyText from "../components/MoneyText.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useRecordList } from "../composables/useRecordList";
-import { openInDesk } from "../desk";
 import { PAYMENT_STATUSES } from "../status";
 import { __ } from "../translate";
 
 type Row = Pick<Payment, "name" | "payment_date" | "amount" | "payment_mode" | "docstatus">;
 
 const props = defineProps<{ project: string }>();
+const router = useRouter();
 
 const COLUMNS: Column[] = [
 	{ key: "name", label: __("Payment"), width: "1fr" },
@@ -44,7 +45,7 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 		:loading="loading"
 		:error="error"
 		:has-more="hasMore"
-		@open="openInDesk('WF Payment', $event.name)"
+		@open="router.push(`/payments/${encodeURIComponent($event.name)}`)"
 		@load-more="loadMore"
 		@retry="reload"
 	>
