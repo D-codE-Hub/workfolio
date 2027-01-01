@@ -1,4 +1,4 @@
-/** Addresses in Desk, for records whose screen is not built yet. Phases 7B to 9 replace them one by one. */
+/** Addresses in Desk, for records whose screen is not built yet. Phases 8 and 9 replace them one by one. */
 import type { DocType } from "./api/types";
 
 export function openInDesk(doctype: DocType, name: string): void {

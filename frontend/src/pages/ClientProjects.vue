@@ -1,5 +1,6 @@
 <script setup lang="ts">
 /** The projects of one client, newest first. */
+import { useRouter } from "vue-router";
 import { listProjects } from "../api/projects";
 import type { Project } from "../api/types";
 import EmptyState from "../components/EmptyState.vue";
@@ -7,12 +8,12 @@ import MoneyText from "../components/MoneyText.vue";
 import RecordList, { type Column } from "../components/RecordList.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useRecordList } from "../composables/useRecordList";
-import { openInDesk } from "../desk";
 import { __ } from "../translate";
 
 type Row = Pick<Project, "name" | "project_name" | "status" | "project_cost">;
 
 const props = defineProps<{ client: string }>();
+const router = useRouter();
 
 const COLUMNS: Column[] = [
 	{ key: "project_name", label: __("Project"), width: "1fr" },
@@ -26,6 +27,7 @@ const { rows, loading, error, hasMore, loadMore, reload } = useRecordList(
 	loadPage,
 	() => props.client
 );
+defineExpose({ reload });
 
 function loadPage(start: number, length: number) {
 	return listProjects<Row>({
@@ -48,7 +50,7 @@ function loadPage(start: number, length: number) {
 			:loading="loading"
 			:error="error"
 			:has-more="hasMore"
-			@open="openInDesk('WF Project', $event.name)"
+			@open="router.push(`/projects/${encodeURIComponent($event.name)}`)"
 			@load-more="loadMore"
 			@retry="reload"
 		>

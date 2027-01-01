@@ -1,12 +1,9 @@
 <script setup lang="ts">
 /** Creates a client, or edits the one called `name`. */
-import { Button, dialog, FormControl, toast } from "frappe-ui";
-import { computed, ref, shallowRef, watch } from "vue";
-import { createRecord, deleteRecord, readRecord, updateRecord } from "../api/records";
-import type { Client, ClientStatus } from "../api/types";
+import { Button, FormControl } from "frappe-ui";
+import type { ClientStatus } from "../api/types";
 import FormDialog from "../components/FormDialog.vue";
-import { useForm } from "../composables/useForm";
-import { can } from "../session";
+import { useRecordForm } from "../composables/useRecordForm";
 import { __ } from "../translate";
 
 const props = defineProps<{ name: string | null }>();
@@ -15,74 +12,34 @@ const emit = defineEmits<{ saved: []; deleted: [] }>();
 
 const STATUSES: ClientStatus[] = ["Active", "Inactive"];
 
-const form = useForm({
-	client_name: "",
-	company_name: "",
-	status: "Active" as ClientStatus,
-	email: "",
-	phone: "",
-	address: "",
-	notes: "",
+const form = useRecordForm({
+	doctype: "WF Client",
+	open,
+	name: () => props.name,
+	empty: {
+		client_name: "",
+		company_name: "",
+		status: "Active" as ClientStatus,
+		email: "",
+		phone: "",
+		address: "",
+		notes: "",
+	},
+	messages: {
+		added: __("Client added"),
+		saved: __("Client saved"),
+		deleted: __("Client deleted"),
+	},
+	onSaved: () => emit("saved"),
+	onDeleted: () => emit("deleted"),
 });
-const { values, isDirty, saving, error } = form;
-
-const client = shallowRef<Client | null>(null);
-const loading = ref(false);
-const loadError = shallowRef<unknown>(null);
-const isReadonly = computed(() => !can(props.name ? "write" : "create", "WF Client"));
-
-watch(open, (isOpen) => isOpen && load());
-
-async function load() {
-	const { name } = props;
-	form.reset();
-	client.value = null;
-	loadError.value = null;
-	if (!name) return;
-	loading.value = true;
-	try {
-		const record = await readRecord("WF Client", name);
-		// Another client was opened while this one was on its way.
-		if (name !== props.name) return;
-		client.value = record;
-		form.reset(record as typeof values);
-	} catch (reason) {
-		if (name === props.name) loadError.value = reason;
-	} finally {
-		if (name === props.name) loading.value = false;
-	}
-}
-
-async function save() {
-	const isSaved = await form.submit(() =>
-		client.value
-			? updateRecord("WF Client", client.value.name, {
-					...form.changes.value,
-					modified: client.value.modified,
-			  })
-			: createRecord("WF Client", { ...values })
-	);
-	if (!isSaved) return;
-	close(client.value ? __("Client saved") : __("Client added"));
-	emit("saved");
-}
+const { values, record: client, isDirty, saving, error, loading, loadError } = form;
 
 function askToDelete() {
-	const { name, client_name } = client.value!;
-	dialog.danger({
-		title: __("Delete {0}?", [client_name]),
-		message: __("This cannot be undone. A client with projects cannot be deleted."),
-		onConfirm: async () => {
-			await deleteRecord("WF Client", name);
-			close(__("Client deleted"));
-			emit("deleted");
-		},
-	});
-}
-
-function close(message: string) {
-	open.value = false;
-	toast.success(message);
+	form.askToDelete(
+		client.value!.client_name,
+		__("This cannot be undone. A client with projects cannot be deleted.")
+	);
 }
 </script>
 
@@ -95,9 +52,9 @@ function close(message: string) {
 		:error="error"
 		:loading="loading"
 		:load-error="loadError"
-		:readonly="isReadonly"
-		@save="save"
-		@retry="load"
+		:readonly="form.isReadonly.value"
+		@save="form.save"
+		@retry="form.load"
 	>
 		<div class="grid gap-4 sm:grid-cols-2">
 			<FormControl
@@ -131,7 +88,7 @@ function close(message: string) {
 		</div>
 		<template #aside>
 			<Button
-				v-if="client && can('delete', 'WF Client')"
+				v-if="form.canDelete.value"
 				variant="ghost"
 				theme="red"
 				icon-left="lucide-trash-2"

@@ -1,9 +1,10 @@
 import { createRouter, createWebHistory, type RouteRecordRaw } from "vue-router";
 import { SCREENS } from "./navigation";
 
-/** Screens that exist. Phases 7 to 9 add theirs here, and the others say where Desk has them. */
+/** Screens that exist. Phases 8 and 9 add theirs here, and the others say where Desk has them. */
 const BUILT: Record<string, RouteRecordRaw["component"]> = {
 	"/dashboard": () => import("./pages/Dashboard.vue"),
+	"/projects": () => import("./pages/Projects.vue"),
 	"/clients": () => import("./pages/Clients.vue"),
 };
 
@@ -14,6 +15,7 @@ export const routes: RouteRecordRaw[] = [
 		component: BUILT[screen.route] ?? (() => import("./pages/NotBuilt.vue")),
 		props: BUILT[screen.route] ? undefined : { screen },
 	})),
+	{ path: "/projects/:name", component: () => import("./pages/Project.vue"), props: true },
 	{ path: "/clients/:name", component: () => import("./pages/Client.vue"), props: true },
 	{ path: "/:path(.*)*", component: () => import("./pages/NotFound.vue") },
 ];

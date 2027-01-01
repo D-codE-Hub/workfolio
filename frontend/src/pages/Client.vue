@@ -7,12 +7,12 @@ import { readRecord } from "../api/records";
 import ErrorState from "../components/ErrorState.vue";
 import StatusBadge from "../components/StatusBadge.vue";
 import { useLoad } from "../composables/useLoad";
-import { createInDesk } from "../desk";
 import { EMPTY } from "../format";
 import { can } from "../session";
 import { __ } from "../translate";
 import ClientDialog from "./ClientDialog.vue";
 import ClientProjects from "./ClientProjects.vue";
+import ProjectDialog from "./ProjectDialog.vue";
 
 const props = defineProps<{ name: string }>();
 const router = useRouter();
@@ -28,6 +28,8 @@ const {
 
 const title = computed(() => client.value?.client_name ?? props.name);
 const isDialogOpen = ref(false);
+const isProjectDialogOpen = ref(false);
+const projects = ref<InstanceType<typeof ClientProjects> | null>(null);
 /** The server refuses a new project for an inactive client (INV-1). */
 const canAddProject = computed(
 	() => client.value?.status === "Active" && can("create", "WF Project")
@@ -56,7 +58,7 @@ usePageMeta(() => ({ title: title.value }));
 				variant="solid"
 				icon-left="lucide-plus"
 				:label="__('New project')"
-				@click="createInDesk('WF Project', { client: name })"
+				@click="isProjectDialogOpen = true"
 			/>
 		</div>
 	</PageHeader>
@@ -66,7 +68,7 @@ usePageMeta(() => ({ title: title.value }));
 		<LoadingIndicator class="size-5 text-ink-gray-5" />
 	</div>
 	<div v-else class="grid gap-8 px-5 py-6 lg:grid-cols-[minmax(0,1fr)_16rem]">
-		<ClientProjects :client="name" />
+		<ClientProjects ref="projects" :client="name" />
 
 		<aside class="max-lg:order-first" :aria-label="__('Client details')">
 			<dl
@@ -123,5 +125,11 @@ usePageMeta(() => ({ title: title.value }));
 		:name="name"
 		@saved="reload"
 		@deleted="router.replace('/clients')"
+	/>
+	<ProjectDialog
+		v-model:open="isProjectDialogOpen"
+		:name="null"
+		:client="{ value: name, label: title }"
+		@saved="projects?.reload()"
 	/>
 </template>

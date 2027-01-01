@@ -58,8 +58,7 @@ it("lists the client's projects with figures from one call (TM-F6)", async () =>
 	expect(rows[1]).toContain("₹45.00");
 });
 
-it("creates a project in Desk for this client, unless the client is inactive", async () => {
-	const openTab = vi.spyOn(window, "open").mockReturnValue(null);
+it("starts a new project with this client, unless the client is inactive", async () => {
 	serve({ body: { message: ACME } }, { body: { message: [] } });
 	const page = await open();
 	expect(pageText()).toContain("No projects yet");
@@ -67,11 +66,8 @@ it("creates a project in Desk for this client, unless the client is inactive", a
 		one.textContent?.includes("New project")
 	)!;
 	button.click();
-	expect(openTab).toHaveBeenCalledWith(
-		"/desk/wf-project/new?client=WF-CLI-0001",
-		"_blank",
-		"noopener"
-	);
+	await flushPromises();
+	expect(document.querySelector('[role="dialog"]')?.textContent).toContain("Acme");
 	page.unmount();
 
 	serve({ body: { message: { ...ACME, status: "Inactive" } } }, { body: { message: [] } });

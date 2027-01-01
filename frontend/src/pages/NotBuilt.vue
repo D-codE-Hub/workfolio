@@ -1,5 +1,5 @@
 <script setup lang="ts">
-/** Holds the place of a screen from Phases 7 to 9. Delete it with the last of them. */
+/** Holds the place of a screen from Phases 8 and 9. Delete it with the last of them. */
 import { Button, PageHeader, PageHeaderTitle, usePageMeta } from "frappe-ui";
 import EmptyState from "../components/EmptyState.vue";
 import type { Screen } from "../navigation";

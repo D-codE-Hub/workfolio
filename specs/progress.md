@@ -22,7 +22,7 @@ Starts when the Desk gate has passed.
 | Phase | Sections built | Status | Tests | Date | Notes |
 |---|---|---|---|---|---|
 | 6 Frontend foundation | ☑6A ☑6B | Done (CI) | 138 + 22 | 2027-01-01 | 138 on the server, 22 in the frontend. **(B)** In Chromium as WF User and WF Manager: the client list with search, filter, create and edit, a refused save, an expired session, and deleting as the manager only. TM-F9: at 1440 and 768 pixels, and a row opened with the keyboard. Paging, no connection and no access were shown with stubbed answers |
-| 7 Dashboard, clients, projects | ☑7A ☐7B | In progress | 138 + 28 | 2027-01-01 | 138 on the server, 28 in the frontend. **(B)** 7A in Chromium: the dashboard's figures equal the API's, and a client is created, opened, edited and found again after Back as WF User, and deleted as WF Manager. TM-F8: the second save is refused and the text stays. TM-F9: at 1440 and 768 pixels, and a client opened with the keyboard. The list of tasks due soon was filled with stubbed answers, because the demo has none |
+| 7 Dashboard, clients, projects | ☑7A ☑7B | In progress | 138 + 38 | 2027-01-01 | 138 on the server, 38 in the frontend. **(B)** 7A in Chromium: the dashboard's figures equal the API's, and a client is created, opened, edited and found again after Back as WF User, and deleted as WF Manager. TM-F8: the second save is refused and the text stays. TM-F9: at 1440 and 768 pixels, and a client opened with the keyboard. The list of tasks due soon was filled with stubbed answers, because the demo has none. 7B in Chromium: a project is created, found, opened with the keyboard and edited as WF User, its status is changed in Desk and seen here after a reload, and it is deleted as WF Manager. The figures of Demo Website equal the API's. TM-F3: a missing client and a wrong end date. TM-F8 and TM-F9 as in 7A |
 | 8 Tasks and documentation | ☐8A ☐8B | Not started | – | – | |
 | 9 Payments and reports | ☐9A ☐9B | Not started | – | – | |
 | 10 Release | ☐10A ☐10B | Not started | – | – | |
@@ -92,4 +92,10 @@ Numbered by slice, for example "3.1: …".
   the page would not work with two-factor or social login.
 - **6.4:** The client form was needed to prove the dialog, so creating, editing and deleting clients (part of 7.2) already
   work. Screens of later phases say that they are not built and link to Desk.
-- **7.2:** A client's page lists projects with progress, cost and outstanding. Until 7B, a project there and *New project* open Desk.
+- **7.2:** A client's page lists projects with progress, cost and outstanding. Since 7B, a project there and
+  *New project* open in the frontend.
+- **7.3:** Desk's editor stores every list as one flat numbered list, which the frontend's editor would show and save as
+  numbers. `richText.ts` rebuilds the lists when a text is read. A description is rewritten only when somebody edits it.
+- **7.4:** The page shows credit in place of outstanding when the client has overpaid, as Desk does. The project's internal
+  notes are in the *Edit* dialog only, because `project.get_overview` leaves them out.
+- **7.4:** Each tab has a button for a new task, update or payment (requirement §8.3 C). It opens Desk until Phases 8 and 9 (PD-34).
