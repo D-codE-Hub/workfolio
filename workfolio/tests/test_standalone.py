@@ -37,6 +37,13 @@ class TestStandalone(IntegrationTestCase):
 		self.assertEqual(self.files.badly_named_series(), [])
 		self.assertEqual([role for role in ROLES if not role.startswith(PREFIX)], [])
 
+	def test_screens_show_names_without_the_prefix(self):
+		"""Domain model §1: on screen, a WF Client is called Client. The names come from translations/en.csv."""
+		doctypes = [doc["name"] for doc in self.files.records if doc["doctype"] == "DocType"]
+		for name in doctypes:
+			with self.subTest(doctype=name):
+				self.assertFalse(frappe._(name, lang="en").startswith(PREFIX))
+
 	def test_imports_only_frappe(self):
 		"""TM-S3: no Python file imports another app."""
 		self.assertEqual(self.files.foreign_imports(), [])

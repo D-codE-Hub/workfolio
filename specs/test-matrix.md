@@ -107,6 +107,7 @@ finds the proof. **(B)** marks a browser check, recorded in `progress.md`.
 | TM-X3 | Both roles see project cost, payments, money reports and dashboard money |
 | TM-X4 | Both roles submit, cancel and amend payments, including over REST |
 | TM-X5 | Only WF Manager deletes, and the server refuses a WF User over REST |
+| TM-X6 | Desk's *Delete All* is refused for a record with links, and nothing is deleted. Deleting one by one works |
 
 ## A — API · Phase 5
 

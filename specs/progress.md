@@ -7,7 +7,7 @@ What is actually built. Phase files describe the plan and are never edited to sh
 | Phase | Sections built | Status | Tests | Date | Notes |
 |---|---|---|---|---|---|
 | 0 Foundation | ☑0A ☑0B | Done (CI) | 13 | 2027-01-01 | On `entrova.com`. TM-S1: migrated twice by hand in each section, comparing a checksum of every table. No schema changed, and no other app lost or gained a record. **(B)** 0.4: a WF User and a WF Manager see the workspace and app entry, a user without a WF role sees neither |
-| 1 Clients and projects | ☐1A ☐1B | Not started | – | – | |
+| 1 Clients and projects | ☑1A ☑1B | Done (CI) | 32 | 2027-01-01 | **(B)** All five demo steps pass in Desk: 1, 2, 3 and 5 as WF User, 4 as WF Manager. In step 4 the refusal comes after *Delete All* is pressed, see 1.3 under Departures |
 | 2 Tasks and progress | ☐2A ☐2B | Not started | – | – | |
 | 3 Work documentation | ☐3A ☐3B | Not started | – | – | |
 | 4 Payments | ☐4A ☐4B | Not started | – | – | |
@@ -36,3 +36,9 @@ Numbered by slice, for example "3.1: …".
 - **0.1:** Workfolio was already installed on `entrova.com` when the phase started, so it was not installed again.
   The site was backed up before the first migrate instead. `after_install` will therefore not run there, and the
   roles from 0.3 will arrive through `after_migrate`.
+- **1.3:** Frappe v16's Desk does not refuse to delete a client that has a project. It offers *Delete All*, which
+  deletes the project and then the client, and has no setting to turn it off. INV-3 therefore needed code after all:
+  `services/deletion.py`, tested by TM-X6. The button still appears, and the server refuses it (PD-26). Every later
+  record DocType must call `refuse_delete_all` from `on_trash`.
+- **1.3:** Desk prints DocType names in titles and buttons, so it said "WF Client". `translations/en.csv` gives the
+  names on screen in English. A test fails if a new DocType has no line there. A site in another language still shows the prefix.

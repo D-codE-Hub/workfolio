@@ -24,7 +24,8 @@ and not by a check.
 Naming series need a prefix too. Frappe keeps one counter per prefix for the whole site, so another app using
 the same prefix would share its numbers.
 
-**On screen**, labels, sidebar items and buttons say Client, Project, Task, Update and Payment.
+**On screen**, labels, sidebar items and buttons say Client, Project, Task, Update and Payment. Desk prints DocType
+names in titles and buttons, so `translations/en.csv` maps each one to its name on screen. Add a line for each new DocType.
 
 ## 2. Relationships
 
@@ -200,7 +201,8 @@ Dashboard totals for E3 and E5 together: outstanding 50,000 and credit 20,000. N
 | INV-11 | No derived figure is stored |
 | INV-12 | Workfolio works the same with or without any other app on the site |
 
-INV-3 is Frappe's own link check. It needs tests, not code.
+INV-3 is Frappe's own link check, plus one rule. Desk's *Delete All* deletes the linked records first, which gets
+past that check, so `services/deletion.py` refuses it (PD-26). Every record DocType calls it from `on_trash`.
 
 ## 7. Permissions
 

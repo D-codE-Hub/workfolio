@@ -5,6 +5,7 @@ from frappe.tests import IntegrationTestCase
 
 from workfolio import hooks
 from workfolio.services.permissions import ROLES
+from workfolio.tests.factories import make_user
 
 
 class TestRoles(IntegrationTestCase):
@@ -40,20 +41,6 @@ class TestWorkspaceAccess(IntegrationTestCase):
 		with self.set_user(make_user("Desk User")):
 			self.assertFalse(sees_workspace())
 			self.assertFalse(sees_app_entry())
-
-
-def make_user(role: str) -> str:
-	email = f"wf-test-{frappe.scrub(role)}@example.com"
-	user = frappe.get_doc(
-		{
-			"doctype": "User",
-			"email": email,
-			"first_name": role,
-			"send_welcome_email": 0,
-			"roles": [{"role": role}],
-		}
-	)
-	return user.insert(ignore_permissions=True).name
 
 
 def sees_workspace() -> bool:

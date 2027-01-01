@@ -21,6 +21,7 @@ one is confirmed or altered.
 | PD-3 | May a project's client change? | Yes, until it has a payment of any status. After that, no | Low | Confirmed 2027-01-01 |
 | PD-4 | Who may see money? | Everyone with a Workfolio role. Cost, payments and money columns are never restricted | Low | Confirmed 2027-01-01 |
 | PD-5 | Which roles are there, and how do they differ? | `WF Manager` and `WF User`. They do the same work. Only the Manager deletes, and only records nothing links to | Low | Confirmed 2027-01-01 |
+| PD-26 | May Desk's *Delete All* remove a record together with everything linked to it? | No. The server refuses it, and the linked records are deleted one by one | Low | Confirmed 2027-01-01 |
 
 ## Before Phase 2
 
